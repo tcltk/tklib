@@ -2222,8 +2222,7 @@ set panePadding [expr {$currentTheme eq "aqua" ? 0 : "9p"}]
 cd [expr {[info exists ttk::library] ? $ttk::library : $tile::library}]
 foreach fileName [lsort [glob *.tcl]] {
     set baseName [string range $fileName 0 end-4]
-    <span class="red">set sa [scrollutil::scrollarea $nb.sa_$baseName -lockinterval 10]
-    $sa configure -yscrollbarmode static</span>        ;<span class="cmt"># temporarily, for adjustsize</span>
+    <span class="red">set sa [scrollutil::scrollarea $nb.sa_$baseName -lockinterval 10]</span>
     if {$currentTheme eq "vista"} {
         <span class="red">$sa configure -relief solid</span>
     }
@@ -2304,13 +2303,11 @@ proc restoreSel nb {
 . . .
 
 <span class="cmt">#
-# Set the scrollednotebook's -height and -width options to the
-# maximum requested height and width of all panes, respectively
+# After a delay set the scrollednotebook's -height and -width options
+# to the maximum requested height and width of all panes, respectively
 #</span>
-<span class="red">$nb adjustsize
-foreach sa [$nb tabs] {
-    $sa configure -yscrollbarmode dynamic</span>               ;<span class="cmt"># restore the default</span>
-}
+after 250 set var done; vwait var
+<span class="red">$nb adjustsize</span>
 </pre>
   </blockquote>
 
@@ -2343,16 +2340,6 @@ foreach sa [$nb tabs] {
   <code>file*.png</code>) files are needed to make sure that the size of the
   image will correspond to the value of the variable
   <code>scrollutil::scalingpct</code>.</p>
-
-  <p>We set the <code><a href=
-  "scrollarea.html#yscrollbarmode">-yscrollbarmode</a></code> option of the
-  scrollarea widgets that we <code><a href=
-  "scrollednotebook.html#add">add</a></code> to the scrollednotebook to
-  <code>static</code>, to make sure that the vertical scrollbars are visible
-  when the widget's <code><a href=
-  "scrollednotebook.html#adjustsize">adjustsize</a></code> subcommand is called
-  to set its dimensions.&nbsp; After invoking this subcommand (towards the end
-  of the script), we restore the default value <code>dynamic</code>.</p>
 
   <p>Note that the state of the text widgets is set to <code>disabled</code>,
   but the user can select a text range and then copy the selection into the
@@ -2548,7 +2535,7 @@ proc populateNotebook {nb sfx} {
     foreach fileName [lsort -dictionary [glob *.$sfx]] {
         set baseName [string range $fileName 0 end-4]
         <span class="red">set sa [scrollutil::scrollarea $nb.sa_$baseName]
-        $sa configure -xscrollbarmode none -yscrollbarmode static</span> ;<span class="cmt"># temporarily</span>
+        $sa configure -xscrollbarmode none</span>                      ;<span class="cmt"># temporarily</span>
         if {$sfx eq "gif"} {
             set canv [canvas $sa.canv -background #c0c0c0]
             set img [image create photo -file $fileName -format gif]
@@ -2677,16 +2664,17 @@ proc restoreSel nb {
 
 . . .
 
+<span class="cmt">#
+# After a delay freeze the application window's geometry and reset the
+# -xscrollbarmode option of the scrollareas to the default value "dynamic"
+#</span>
 wm deiconify .
-after 400 [list configScrollareas $pm]
-
-proc configScrollareas pm {
-    wm geometry . [wm geometry .]
-    <span class="red">foreach nb [$pm pages] {
-        foreach w [$nb tabs] {</span>
-            if {[winfo class $w] eq "Scrollarea"} {
-                <span class="red">$w configure -xscrollbarmode dynamic -yscrollbarmode dynamic</span>
-            }
+after 400 set var done; vwait var
+wm geometry . [wm geometry .]
+<span class="red">foreach nb [$pm pages] {
+    foreach w [$nb tabs] {</span>
+        if {[winfo class $w] eq "Scrollarea"} {
+            <span class="red">$w configure -xscrollbarmode dynamic</span>        ;<span class="cmt"># reset to default</span>
         }
     }
 }
@@ -2708,14 +2696,14 @@ proc configScrollareas pm {
 
   <p>The panes of all the four plainnotebook widgets are <a href=
   "scrollarea.html">scrollarea</a>s that wrap text and canvas widgets,
-  respectively.&nbsp; By temporarily configuring the scrollarea widgets
-  with&nbsp; <code>-xscrollbarmode none -yscrollbarmode static</code>,&nbsp; we
-  make place for up to 80 characters of up to 30 text lines, plus the vertical
-  scrollbar.&nbsp; 400 milliseconds after mapping the main window we invoke the
-  <code>configScrollareas</code> proceedure, which freezes the application
-  window's geometry and resets the above-mentioned scrollarea options to their
-  default value <code>dynamic</code>.&nbsp; Due to the frozen geometry, the
-  horizontal scrollbars, when shown, won't make the window higher.</p>
+  respectively.&nbsp; By configuring the scrollarea widgets with&nbsp;
+  <code>-xscrollbarmode none</code>,&nbsp; we temporarily prevent any
+  horizontal scrollbars from being shown and thus making the application window
+  higher.&nbsp; 400 milliseconds after mapping the window we freeze its
+  geometry and reset the <code>-xscrollbarmode none</code> option of the
+  scrollareas to its default value <code>dynamic</code>.&nbsp; Due to the
+  frozen geometry, the horizontal scrollbars, when shown, won't make the window
+  higher.</p>
 
   <div>
     <p><a href="#contents">Contents</a>&nbsp;&nbsp;&nbsp;&nbsp; <a href=

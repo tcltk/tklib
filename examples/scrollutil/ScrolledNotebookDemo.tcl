@@ -44,7 +44,6 @@ cd [expr {[info exists ttk::library] ? $ttk::library : $tile::library}]
 foreach fileName [lsort [glob *.tcl]] {
     set baseName [string range $fileName 0 end-4]
     set sa [scrollutil::scrollarea $nb.sa_$baseName -lockinterval 10]
-    $sa configure -yscrollbarmode static	;# temporarily, for adjustsize
     if {$currentTheme eq "vista"} {
 	$sa configure -relief solid
     }
@@ -134,10 +133,8 @@ update idletasks
 pack $f -expand yes -fill both
 
 #
-# Set the scrollednotebook's -height and -width options to the
-# maximum requested height and width of all panes, respectively
+# After a delay set the scrollednotebook's -height and -width options
+# to the maximum requested height and width of all panes, respectively
 #
+after 250 set var done; vwait var
 $nb adjustsize
-foreach sa [$nb tabs] {
-    $sa configure -yscrollbarmode dynamic		;# restore the default
-}

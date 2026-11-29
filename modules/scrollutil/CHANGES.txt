@@ -21,8 +21,8 @@ What is new in Scrollutil 2.12?
 
 5. Improved the start behavior of the demo applications
    "BwScrollableFrmDemo2.tcl", "ScrolledFrmDemo2.tcl",
-   "SuScrollableFrmDemo2.tcl", "ScrolledNotebookDemo.tcl", and
-   "TtkNotebookDemo.tcl".
+   "SuScrollableFrmDemo2.tcl", "TtkNotebookDemo.tcl",
+   "ScrolledNotebookDemo.tcl", and "PagesManDemo.tcl".
 
 6. Corrected a few typos in the documentation (thanks to Gregor Ebbing
    for reporting them).

@@ -45,7 +45,7 @@ proc populateNotebook {nb sfx} {
     foreach fileName [lsort -dictionary [glob *.$sfx]] {
 	set baseName [string range $fileName 0 end-4]
 	set sa [scrollutil::scrollarea $nb.sa_$baseName]
-	$sa configure -xscrollbarmode none -yscrollbarmode static ;# temporarily
+	$sa configure -xscrollbarmode none			;# temporarily
 	if {$sfx eq "gif"} {
 	    set canv [canvas $sa.canv -background #c0c0c0]
 	    set img [image create photo -file $fileName -format gif]
@@ -231,16 +231,17 @@ pack $pm -side top -expand yes -fill both -padx 9p -pady 9p
 update idletasks
 pack $f -expand yes -fill both
 
+#
+# After a delay freeze the application window's geometry and reset the
+# -xscrollbarmode option of the scrollareas to the default value "dynamic"
+#
 wm deiconify .
-after 400 [list configScrollareas $pm]
-
-proc configScrollareas pm {
-    wm geometry . [wm geometry .]
-    foreach nb [$pm pages] {
-	foreach w [$nb tabs] {
-	    if {[winfo class $w] eq "Scrollarea"} {
-		$w configure -xscrollbarmode dynamic -yscrollbarmode dynamic
-	    }
+after 400 set var done; vwait var
+wm geometry . [wm geometry .]
+foreach nb [$pm pages] {
+    foreach w [$nb tabs] {
+	if {[winfo class $w] eq "Scrollarea"} {
+	    $w configure -xscrollbarmode dynamic	;# reset to default
 	}
     }
 }
