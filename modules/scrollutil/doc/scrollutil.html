@@ -2694,16 +2694,20 @@ wm geometry . [wm geometry .]
   sure that invoking this button will switch back to the first
   plainnotebook.</p>
 
-  <p>The panes of all the four plainnotebook widgets are <a href=
+  <p>The panes of the four plainnotebook widgets are <a href=
   "scrollarea.html">scrollarea</a>s that wrap text and canvas widgets,
   respectively.&nbsp; By configuring the scrollarea widgets with&nbsp;
   <code>-xscrollbarmode none</code>,&nbsp; we temporarily prevent any
   horizontal scrollbars from being shown and thus making the application window
   higher.&nbsp; 400 milliseconds after mapping the window we freeze its
-  geometry and reset the <code>-xscrollbarmode none</code> option of the
-  scrollareas to its default value <code>dynamic</code>.&nbsp; Due to the
-  frozen geometry, the horizontal scrollbars, when shown, won't make the window
-  higher.</p>
+  geometry and reset the <code>-xscrollbarmode</code> option of the scrollareas
+  to its default value <code>dynamic</code>.&nbsp; Due to the frozen geometry,
+  the horizontal scrollbars, when mapped, won't make the window higher.</p>
+
+  <p>The technique described above is needed especially when running the script
+  with Tk 9.1 or later, because in this case the Tk library file displayed in
+  the first plainnotebook pane will be <code>accessibility.tcl</code>, having
+  several long lines which cause the horizontal scrollbar to be shown.</p>.
 
   <div>
     <p><a href="#contents">Contents</a>&nbsp;&nbsp;&nbsp;&nbsp; <a href=
