@@ -334,16 +334,31 @@ test tkpiechart-2.17 {pie: whole pie moved by its tag} -constraints pieWorks -se
     set p [stooop::new pie .c 10 10]
     pie::sizeSlice $p [pie::newSlice $p] 0.3
 } -body {
-    set before [.c bbox pie($p)]
+    # The bounding box is rounded to pixels and can be one pixel off
+    # after moving items with fractional coordinates: check the
+    # coordinates of every item instead.
+    set ok 1
+    set n 0
+    foreach item [.c find withtag pie($p)] {
+	set before [.c coords $item]
+	if {[llength $before] < 2} continue
+	lappend items $item $before
+    }
     .c move pie($p) 20 30
-    set after [.c bbox pie($p)]
-    list [expr {[lindex $after 0] - [lindex $before 0]}] \
-	[expr {[lindex $after 1] - [lindex $before 1]}]
+    foreach {item before} $items {
+	set after [.c coords $item]
+	incr n
+	if {abs([lindex $after 0] - [lindex $before 0] - 20) > 1e-6
+	    || abs([lindex $after 1] - [lindex $before 1] - 30) > 1e-6} {
+	    set ok 0
+	}
+    }
+    list $ok [expr {$n > 0}]
 } -cleanup {
     stooop::delete $p
     destroy .c
-    unset -nocomplain p before after
-} -result {20 30}
+    unset -nocomplain p before after ok n item items
+} -result {1 1}
 
 # -------------------------------------------------------------------------
 # pie: slices
