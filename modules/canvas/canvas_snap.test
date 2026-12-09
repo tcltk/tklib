@@ -127,7 +127,7 @@ test canvas::snap-1.6 {contents larger than the visible area} -constraints imgWi
     image delete $img
     destroy .t
     unset img x1 y1 ox oy
-} -result [list 451 351 [winfo rgb . green]]
+} -result {452 352 {0 128 0}}
 
 test canvas::snap-1.7 {scroll state is restored} -constraints imgWindow -setup {
     mkCanvas

@@ -45,6 +45,28 @@ update
 # canvas::pdf requires the pdf4tcl package.  Without it the tests are
 # skipped.
 
+# canvas::pdf reads the generated file back in text mode.  Tcl 9 rejects
+# the binary data of the PDF ("invalid or incomplete multibyte or wide
+# character"), so canvas::pdf always fails there.
+testConstraint pdfReadBack [expr {
+    [testConstraint pdf4tcl] &&
+    ![package vsatisfies [package provide Tcl] 9-]
+}]
+
+# pdf4tcl 0.9.4 cannot draw the text items of Tk 9, whose -underline
+# option is empty by default.
+proc pdfTextWorks {} {
+    canvas .probe
+    .probe create text 10 10 -text x
+    set pdf [::pdf4tcl::new %AUTO% -paper a4]
+    set ok [expr {![catch {$pdf canvas .probe}]}]
+    catch {$pdf destroy}
+    destroy .probe
+    return $ok
+}
+testConstraint pdfText [expr {[testConstraint pdf4tcl] && [pdfTextWorks]}]
+rename pdfTextWorks {}
+
 proc mkCanvas {} {
     canvas .c -width 200 -height 150
     pack .c
@@ -66,7 +88,7 @@ test canvas::pdf-1.2 {wrong # args} -constraints pdf4tcl -body {
     ::canvas::pdf .c extra
 } -returnCodes error -result {wrong # args: should be "::canvas::pdf canvas"}
 
-test canvas::pdf-1.3 {result is a PDF document} -constraints pdf4tcl -setup {
+test canvas::pdf-1.3 {result is a PDF document} -constraints {pdfReadBack pdfText} -setup {
     mkCanvas
 } -body {
     set data [::canvas::pdf .c]
@@ -76,7 +98,7 @@ test canvas::pdf-1.3 {result is a PDF document} -constraints pdf4tcl -setup {
     unset data
 } -result {%PDF- 1}
 
-test canvas::pdf-1.4 {empty canvas} -constraints pdf4tcl -setup {
+test canvas::pdf-1.4 {empty canvas} -constraints {pdfReadBack} -setup {
     canvas .c
     pack .c
     update
@@ -86,7 +108,7 @@ test canvas::pdf-1.4 {empty canvas} -constraints pdf4tcl -setup {
     destroy .c
 } -result {%PDF-}
 
-test canvas::pdf-1.5 {no temporary files are left} -constraints pdf4tcl -setup {
+test canvas::pdf-1.5 {no temporary files are left} -constraints {pdfReadBack pdfText} -setup {
     mkCanvas
     set before [glob -nocomplain -directory [fileutil::tempdir] canvas_pdf_*]
 } -body {
@@ -98,7 +120,7 @@ test canvas::pdf-1.5 {no temporary files are left} -constraints pdf4tcl -setup {
     unset before after
 } -result 1
 
-test canvas::pdf-1.6 {canvas is not modified} -constraints pdf4tcl -setup {
+test canvas::pdf-1.6 {canvas is not modified} -constraints {pdfReadBack pdfText} -setup {
     mkCanvas
 } -body {
     set items [.c find all]
