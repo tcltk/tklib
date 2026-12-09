@@ -40,6 +40,20 @@ testConstraint txautorep [expr {![catch {
 }]}]
 destroy .probe
 
+# tk_popup returns immediately only on X11.  On the other platforms it
+# waits until the native menu is unposted, which would block the test
+# suite: replace it for the time of the test.
+proc stubPopup {} {
+    set ::popups {}
+    rename ::tk_popup ::txmixinsSavedPopup
+    proc ::tk_popup {menu x y args} {lappend ::popups $menu}
+}
+proc restorePopup {} {
+    rename ::tk_popup {}
+    rename ::txmixinsSavedPopup ::tk_popup
+    unset -nocomplain ::popups
+}
+
 # -------------------------------------------------------------------------
 # Helpers
 
@@ -814,6 +828,7 @@ test txmixins-7.5 {txindent: options are delegated to the text} -body {
 test txmixins-8.1 {txpopup: Button-3 shows the popup menu} -setup {
     dgw::txpopup [text .t -undo true]
     show .t
+    stubPopup
 } -body {
     .t insert end "Some text"
     .t tag add sel 1.0 1.4
@@ -826,16 +841,17 @@ test txmixins-8.1 {txpopup: Button-3 shows the popup menu} -setup {
 		[expr {[.editormenu entrycget $i -state] ne "disabled"}]
 	}
     }
-    set res
+    lappend res $::popups
 } -cleanup {
-    catch {tk::MenuUnpost .editormenu}
+    restorePopup
     destroy .editormenu .t
     unset -nocomplain res i
-} -result {Undo 1 Redo 0 Cut 1 Copy 1 Paste 1 Delete 1 {Select All} 1}
+} -result {Undo 1 Redo 0 Cut 1 Copy 1 Paste 1 Delete 1 {Select All} 1 .editormenu}
 
 test txmixins-8.2 {txpopup: entries disabled without selection} -setup {
     dgw::txpopup [text .t]
     show .t
+    stubPopup
 } -body {
     event generate .t <Button-3> -x 5 -y 5
     update
@@ -846,12 +862,12 @@ test txmixins-8.2 {txpopup: entries disabled without selection} -setup {
 		[expr {[.editormenu entrycget $i -state] ne "disabled"}]
 	}
     }
-    set res
+    lappend res $::popups
 } -cleanup {
-    catch {tk::MenuUnpost .editormenu}
+    restorePopup
     destroy .editormenu .t
     unset -nocomplain res i
-} -result {Cut 0 Copy 0 Paste 1 Delete 0 {Select All} 1}
+} -result {Cut 0 Copy 0 Paste 1 Delete 0 {Select All} 1 .editormenu}
 
 test txmixins-8.3 {txpopup: menu method} -constraints knownBug -setup {
     dgw::txpopup [text .t]
