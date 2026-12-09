@@ -29,8 +29,16 @@ source [file join [file dirname [file normalize [info script]]] swaplist.tcl]
 
 # Run script at the global level as soon as the modal dialog w is shown
 # (inside its tkwait).  If the dialog does not appear, close it.
+#
+# The script normally closes the dialog.  If it does not (for example
+# because the dialog did not get the focus and the simulated key presses
+# were lost), the watchdog closes the dialog to avoid hanging the test
+# suite.
+set watchdog {}
 proc whenShown {w script {n 200}} {
     if {[winfo exists $w.oc.ok] && [grab current $w] eq $w} {
+        after cancel $::watchdog
+        set ::watchdog [after 10000 {set ::swaplist::whichButton 0}]
         uplevel #0 $script
     } elseif {$n > 0} {
         after 10 [list whenShown $w $script [incr n -1]]
@@ -43,6 +51,23 @@ proc whenShown {w script {n 200}} {
 proc runDialog {script args} {
     after 0 [list whenShown .sl $script]
     uplevel 1 [linsert $args 0 ::swaplist::swaplist .sl]
+}
+
+# Give the focus to a window and wait until it has it: the key events
+# are lost if the application does not have the focus.  The window
+# manager can take the focus away shortly after it was set (for example
+# when another toplevel has just been closed), so check that the window
+# still has the focus after the pending events were processed.
+proc waitFocus {w} {
+    for {set i 0} {$i < 100 && [winfo exists $w]} {incr i} {
+        focus -force $w
+        update
+        after 10
+        update
+        if {[winfo exists $w] && [focus] eq $w} {
+            break
+        }
+    }
 }
 
 proc lcontents {w} {
@@ -634,7 +659,7 @@ test swaplist-6.4 {dialog: OK after moving items} -body {
 
 test swaplist-6.5 {dialog: Return key is OK} -body {
     set res [runDialog {
-        focus -force .sl
+        waitFocus .sl
         event generate .sl <Key-Return>
     } v {a b c} {b}]
     list $res $v
@@ -644,7 +669,7 @@ test swaplist-6.5 {dialog: Return key is OK} -body {
 
 test swaplist-6.6 {dialog: Escape key is Cancel} -body {
     runDialog {
-        focus -force .sl
+        waitFocus .sl
         event generate .sl <Key-Escape>
     } v {a b c} {b}
 } -cleanup {
@@ -703,11 +728,12 @@ test swaplist-6.11 {dialog: -geometry} -body {
 test swaplist-6.12 {dialog: centered on the screen when child of .} -body {
     runDialog {
         update
-        set geom [list [winfo rootx .sl] [winfo rooty .sl] \
-                      [winfo width .sl] [winfo height .sl]]
+        # The position in the geometry includes the decorations of
+        # the window manager.
+        set geom [wm geometry .sl]
         .sl.oc.ok invoke
     } v {a b c} {b}
-    foreach {x y w h} $geom break
+    scan $geom {%dx%d+%d+%d} w h x y
     list [expr {abs($x + $w/2 - [winfo screenwidth .]/2) <= 2}] \
          [expr {abs($y + $h/2 - [winfo screenheight .]/2) <= 2}]
 } -cleanup {
@@ -798,7 +824,10 @@ test swaplist-6.19 {dialog: restores previous grab} -setup {
 } -result .top
 
 # -------------------------------------------------------------------------
+after cancel $watchdog
+unset watchdog
 rename whenShown {}
+rename waitFocus {}
 rename runDialog {}
 rename lcontents {}
 rename dblclick {}
