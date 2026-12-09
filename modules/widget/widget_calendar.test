@@ -24,6 +24,9 @@ namespace import ::tcltest::*
 lappend auto_path [file dirname [file dirname [file normalize [info script]]]]
 package require widget::calendar
 
+# Windows has no separate keysym for the Enter key of the keypad.
+testConstraint keypadEnter [expr {[tk windowingsystem] ne "win32"}]
+
 # Keyboard tests need a viewable main window (test runners withdraw it).
 set oldmainstate [wm state .]
 wm deiconify .
@@ -487,12 +490,23 @@ test widget_calendar-4.10 {keys invoke -command} -setup {
     set chosen {}
     mkcal 03/15/2024 -command chosen
 } -body {
-    keys Left Return space KP_Enter
+    keys Left Return space
     set chosen
 } -cleanup {
     destroyCal
     unset -nocomplain chosen
-} -result {03/14/2024 03/14/2024 03/14/2024 03/14/2024}
+} -result {03/14/2024 03/14/2024 03/14/2024}
+
+test widget_calendar-4.10.1 {keys invoke -command: Enter of the keypad} -constraints keypadEnter -setup {
+    set chosen {}
+    mkcal 03/15/2024 -command chosen
+} -body {
+    keys Left KP_Enter
+    set chosen
+} -cleanup {
+    destroyCal
+    unset -nocomplain chosen
+} -result {03/14/2024 03/14/2024}
 
 test widget_calendar-4.11 {-enablecmdonkey 0} -setup {
     set chosen {}

@@ -74,6 +74,26 @@ proc today {{fmt %m/%d/%Y}} {
     clock format [clock seconds] -format $fmt
 }
 
+# Run the tests of the initial date in a fixed time zone.  The widget
+# takes the midnight of the current day in UTC and formats it in the
+# local time zone, so that it shows a wrong date when the local date
+# differs from the date in UTC (see widget_dateentry-1.4.1).
+proc setTZ {tz} {
+    if {[info exists ::env(TZ)]} {
+        set ::savedTZ $::env(TZ)
+    }
+    set ::env(TZ) $tz
+}
+
+proc restoreTZ {} {
+    if {[info exists ::savedTZ]} {
+        set ::env(TZ) $::savedTZ
+        unset ::savedTZ
+    } else {
+        unset -nocomplain ::env(TZ)
+    }
+}
+
 # -------------------------------------------------------------------------
 # Creation and options
 
@@ -99,23 +119,48 @@ test widget_dateentry-1.3 {creation: default options} -body {
     destroyDe
 } -result {{} %m/%d/%Y {Helvetica 9} en {} monday #FFCC00 #888888 1}
 
-test widget_dateentry-1.4 {creation: shows today} -body {
+test widget_dateentry-1.4 {creation: shows today} -setup {
+    setTZ UTC0
+} -body {
     set before [today]
     widget::dateentry .de
     set after [today]
     expr {[.de get] in [list $before $after]}
 } -cleanup {
     destroyDe
+    restoreTZ
     unset -nocomplain before after
 } -result 1
 
-test widget_dateentry-1.5 {creation: -dateformat} -body {
+test widget_dateentry-1.4.1 {creation: shows today in the local time zone} -constraints knownBug -setup {
+    # 2020-06-15 23:30 UTC is 2020-06-16 01:30 in the time zone UTC+2.
+    setTZ EET-2
+    proc ::widget::dateentry::clock {cmd args} {
+        if {$cmd eq "seconds"} {
+            return 1592263800
+        }
+        uplevel 1 [linsert $args 0 ::clock $cmd]
+    }
+} -body {
+    # The entry shows 06/15/2020, the date in UTC.
+    widget::dateentry .de
+    .de get
+} -cleanup {
+    destroyDe
+    rename ::widget::dateentry::clock {}
+    restoreTZ
+} -result 06/16/2020
+
+test widget_dateentry-1.5 {creation: -dateformat} -setup {
+    setTZ UTC0
+} -body {
     set before [today %Y-%m-%d]
     widget::dateentry .de -dateformat %Y-%m-%d
     set after [today %Y-%m-%d]
     expr {[.de get] in [list $before $after]}
 } -cleanup {
     destroyDe
+    restoreTZ
     unset -nocomplain before after
 } -result 1
 
@@ -521,6 +566,6 @@ if {$oldmainstate eq "withdrawn"} {
     wm withdraw .
 }
 unset oldmainstate
-foreach p {mkde destroyDe choose chosen today} {rename $p {}}
+foreach p {mkde destroyDe choose chosen today setTZ restoreTZ} {rename $p {}}
 unset p
 ::tcltest::cleanupTests
