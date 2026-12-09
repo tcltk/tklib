@@ -39,6 +39,18 @@ proc writeBin {name data} {
     return $f
 }
 
+# Close the channels left open by the tested commands.  Several
+# commands do not close the file when they fail (see ico-2.4.1), and an
+# open file cannot be deleted on Windows.
+set icoChannels [chan names]
+proc closeLeaked {} {
+    foreach ch [chan names] {
+	if {$ch ni $::icoChannels} {
+	    catch {close $ch}
+	}
+    }
+}
+
 proc readBin {f} {
     set ch [open $f rb]
     set data [read $ch]
@@ -474,9 +486,22 @@ test ico-2.4 {icons: not an icon file} -setup {
 } -body {
     ::ico::icons $f
 } -cleanup {
+    closeLeaked
     file delete $f
     unset f
 } -returnCodes error -result {not an icon file}
+
+test ico-2.4.1 {icons: the file is closed after an error} -constraints knownBug -setup {
+    set f [writeBin bad.ico "not an icon at all"]
+    set channels [chan names]
+} -body {
+    catch {::ico::icons $f}
+    expr {[lsort [chan names]] eq [lsort $channels]}
+} -cleanup {
+    closeLeaked
+    file delete $f
+    unset f channels
+} -result 1
 
 test ico-2.5 {icons: unknown extension} -setup {
     set f [writeBin a.xyz [multiIco]]
@@ -826,6 +851,7 @@ test ico-4.14 {getIconByName: no such image} -setup {
 } -body {
     ::ico::getIconByName $f 5
 } -cleanup {
+    closeLeaked
     file delete $f
     unset f
 } -returnCodes error -result {no icon "5"}
@@ -835,6 +861,7 @@ test ico-4.15 {getIconByName: bad image name} -setup {
 } -body {
     ::ico::getIconByName $f x -format colors
 } -cleanup {
+    closeLeaked
     file delete $f
     unset f
 } -returnCodes error -result {no icon "x"}
@@ -869,6 +896,7 @@ test ico-4.19 {getIconByName: unsupported color depth} -setup {
 } -body {
     ::ico::getIconByName $f 0 -format colors
 } -cleanup {
+    closeLeaked
     file delete $f
     unset f d
 } -returnCodes error -result {unsupported color depth: 2}
@@ -1599,6 +1627,7 @@ test ico-7.9 {copyIcon: unknown source image} -setup {
 } -body {
     ::ico::copyIcon $f1 9 $f2 0
 } -cleanup {
+    closeLeaked
     ::ico::clearCache
     file delete $f1 $f2
     unset f1 f2
@@ -1744,6 +1773,7 @@ test ico-8.9 {icons: MZ file without a PE or NE header} -setup {
 } -body {
     ::ico::icons $f
 } -cleanup {
+    closeLeaked
     ::ico::clearCache
     file delete $f
     unset f
@@ -1898,6 +1928,7 @@ test ico-9.5 {EXEtoICO: not an executable} -setup {
 } -body {
     ::ico::EXEtoICO $f
 } -cleanup {
+    closeLeaked
     ::ico::clearCache
     file delete $f
     unset f
@@ -2036,9 +2067,14 @@ test ico-11.7 {transparentColor: result can be written as an icon} -setup {
 # -------------------------------------------------------------------------
 # getFileIcon (Windows only)
 
-testConstraint win [expr {$tcl_platform(platform) eq "windows"}]
+# getFileIcon takes the icons from shell32.dll, which does not contain
+# icons any more in recent versions of Windows.
+testConstraint shellIcons [expr {
+    $tcl_platform(platform) eq "windows" &&
+    ![catch {image delete [::ico::getFileIcon Folder -res 32]}]
+}]
 
-test ico-12.1 {getFileIcon: folder icon} -constraints win -body {
+test ico-12.1 {getFileIcon: folder icon} -constraints shellIcons -body {
     set img [::ico::getFileIcon Folder -res 32]
     list [image type $img] [image width $img]
 } -cleanup {
@@ -2046,7 +2082,7 @@ test ico-12.1 {getFileIcon: folder icon} -constraints win -body {
     unset img
 } -result {photo 32}
 
-test ico-12.2 {getFileIcon: -format colors for an extension} -constraints win -body {
+test ico-12.2 {getFileIcon: -format colors for an extension} -constraints shellIcons -body {
     set c [::ico::getFileIcon .txt -res 16 -format colors]
     llength $c
 } -cleanup {
@@ -2087,12 +2123,12 @@ test ico-13.2 {Show: -parent} -constraints {bwidget knownBug} -setup {
 # -------------------------------------------------------------------------
 
 removeDirectory icotest
-foreach p {writeBin readBin tmpFile packRow hexRGB dib icoData bmpData peData
+foreach p {writeBin closeLeaked readBin tmpFile packRow hexRGB dib icoData bmpData peData
 	   decodeIco pattern diagMask expectColors toColors canon photoColors
 	   multiIco samplePE} {
     rename $p {}
 }
-unset p icoDir img4 bmp4 pal16 pal256
+unset p icoDir icoChannels img4 bmp4 pal16 pal256
 
 ::tcltest::cleanupTests
 return
