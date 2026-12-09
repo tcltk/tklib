@@ -945,11 +945,13 @@ test diagram-7.9 {line: chop} -setup {
 test diagram-7.10 {line: chop without length uses circleradius} -setup {
     mkDiagram
 } -body {
-    ::dia draw {line from [0 0] to [100 0] chop}
+    # The default length of the chop is 1 cm: make the line long
+    # enough for any resolution of the screen.
+    ::dia draw "line from \[0 0\] to \[[expr {4*$CM}] 0\] chop"
     R [.c coords [lastItem]]
 } -cleanup {
     cleanupDiagram
-} -result [list [cm 1] 0.00 [R [expr {100 - $CM}]] 0.00]
+} -result [list [cm 1] 0.00 [cm 3] 0.00]
 
 test diagram-7.11 {line: arrowhead values} -setup {
     mkDiagram
