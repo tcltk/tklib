@@ -1073,6 +1073,8 @@ test ctext-8.7 {copy highlighted text keeps highlighting} -setup {
 } -body {
     .t tag add sel 1.0 1.3
     .t copy
+    # Except on X11, pasting replaces the selection.
+    .t tag remove sel 1.0 end
     .t mark set insert end
     .t insert insert " "
     update idletasks
