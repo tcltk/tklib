@@ -463,6 +463,10 @@ test entry-11.1 {Bug [2830360fff] - Don't loose invalid at focus events} -setup 
 }
 test entry-11.2 {Bug [2a32225cd1] - Navigation in a password made of several words} -setup {
     destroy .e
+    # On Windows virtual events are only delivered to mapped widgets
+    # (the tklib test setup withdraws the main window).
+    set st [wm state .]
+    wm deiconify .
     pack [ttkEntryPlus .e -show *]
     update
     set res {}
@@ -479,6 +483,8 @@ test entry-11.2 {Bug [2a32225cd1] - Navigation in a password made of several wor
     lappend res [.e get]
 } -cleanup {
     destroy .e
+    wm state . $st
+    update
 } -result {{} {}}
 
 test entry-12.1 "style command" -constraints TkAbove8.6 -body {

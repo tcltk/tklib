@@ -18,6 +18,21 @@ package require widgetPlus
 namespace import ::widgetPlus::ttkSpinboxPlus
 testConstraint TkAbove8.6 [expr {[package vsatisfies [package provide Tk] 8.7-]}]
 
+# On Windows virtual events are only delivered to mapped widgets.  Map the
+# widget (the tklib test setup withdraws the main window) and restore the
+# state of the main window afterwards.
+proc showWidget {w} {
+    set ::mainWindowState [wm state .]
+    wm deiconify .
+    pack $w
+    update
+}
+proc restoreMain {} {
+    wm state . $::mainWindowState
+    unset ::mainWindowState
+    update
+}
+
 # ------------------------------------------------------------------------------
 # This file is copied from Tk trunk (8.7) checkin 127ff912ed,
 # file ttk/spinbox.test, with addition of the three lines
@@ -131,6 +146,7 @@ test spinbox-1.7.1 "-command option: set doesnt fire" -setup {
 
 test spinbox-1.7.2 "-command option: button handler will fire" -setup {
     ttkSpinboxPlus .sb -from 0 -to 100 -command {set ::spinbox_test 1}
+    showWidget .sb
 } -body {
     set ::spinbox_test 0
     .sb set 50
@@ -138,6 +154,7 @@ test spinbox-1.7.2 "-command option: button handler will fire" -setup {
     set ::spinbox_test
 } -cleanup {
     destroy .sb
+    restoreMain
 } -result 1
 
 test spinbox-1.8.1 "option -validate" -setup {
@@ -272,6 +289,7 @@ test spinbox-3.0 "textarea should expand to fill widget" -setup {
 test spinbox-4.0 "Increment with duplicates in -values, wrap" -setup {
     ttkSpinboxPlus .sb -values {one two three 4 5 two six} -wrap true
     set max [expr {[llength [.sb cget -values]] + 2}]
+    showWidget .sb
 } -body {
     set ::spinbox_test [.sb get]
     for {set i 0} {$i < $max} {incr i} {
@@ -285,12 +303,14 @@ test spinbox-4.0 "Increment with duplicates in -values, wrap" -setup {
     set ::spinbox_test
 } -cleanup {
     destroy .sb
+    restoreMain
     unset -nocomplain ::spinbox_test max
 } -result {one two three 4 5 two six one two one six two 5 4 three two one six}
 
 test spinbox-4.1 "Increment with duplicates in -values, wrap, initial value set" -setup {
     ttkSpinboxPlus .sb -values {one two three 4 5 two six} -wrap true
     set max [expr {[llength [.sb cget -values]] + 2}]
+    showWidget .sb
 } -body {
     .sb set three
     set ::spinbox_test [.sb get]
@@ -306,12 +326,14 @@ test spinbox-4.1 "Increment with duplicates in -values, wrap, initial value set"
     set ::spinbox_test
 } -cleanup {
     destroy .sb
+    restoreMain
     unset -nocomplain ::spinbox_test max
 } -result {three 4 5 two six one two three 4 5 one six two 5 4 three two one six}
 
 test spinbox-4.2 "Increment with duplicates in -values, no wrap" -setup {
     ttkSpinboxPlus .sb -values {one two three 4 5 two six} -wrap false
     set max [expr {[llength [.sb cget -values]] + 2}]
+    showWidget .sb
 } -body {
     set ::spinbox_test [.sb get]
     for {set i 0} {$i < $max} {incr i} {
@@ -325,6 +347,7 @@ test spinbox-4.2 "Increment with duplicates in -values, no wrap" -setup {
     set ::spinbox_test
 } -cleanup {
     destroy .sb
+    restoreMain
     unset -nocomplain ::spinbox_test max
 } -result {one two three 4 5 two six six six two 5 4 three two one one one one}
 
@@ -374,6 +397,7 @@ test spinbox-dieoctaldie-1 "Cope with leading zeros" -body {
     # See SF#2358545 -- ttk::spinbox also affected
     set secs 07
     ttkSpinboxPlus .sb -from 0 -to 59 -format %02.0f -textvariable secs
+    showWidget .sb
 
     set result [list $secs]
     event generate .sb <<Increment>>; lappend result $secs
@@ -389,18 +413,21 @@ test spinbox-dieoctaldie-1 "Cope with leading zeros" -body {
     set result
 } -result [list 07 08 09 10 11 10 09 08 07] -cleanup {
     destroy .sb
+    restoreMain
     unset secs
 }
 
 test spinbox-dieoctaldie-2 "Cope with general bad input" -body {
     set result [list]
     ttkSpinboxPlus .sb -from 0 -to 100 -format %03.0f
+    showWidget .sb
     .sb set asdfasdf ; lappend result [.sb get]
     event generate .sb <<Increment>> ; lappend result [.sb get]
     .sb set asdfasdf ; lappend result [.sb get]
     event generate .sb <<Decrement>> ; lappend result [.sb get]
 } -result [list asdfasdf 000 asdfasdf 000] -cleanup {
     destroy .sb
+    restoreMain
 }
 
 test spinbox-5.1 "style command" -constraints {TkAbove8.6} -body {

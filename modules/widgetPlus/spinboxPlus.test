@@ -32,6 +32,9 @@ testConstraint TkAbove8.6 [expr {[package vsatisfies [package provide Tk] 8.7-]}
 # Tk 9 changed some error messages and keeps the fraction of screen
 # distances.
 set tk9 [package vsatisfies [package provide Tk] 9-]
+# The error for a negative -highlightthickness and the additional
+# option were added in Tk 9.1.
+set tk91 [package vsatisfies [package provide Tk] 9.1-]
 proc badDistance {value} {
     if {$::tk9} {
 	return "expected screen distance but got \"$value\""
@@ -561,7 +564,7 @@ test spinbox-1.40 {configuration option: "highlightthickness"} -setup {
     .e cget -highlightthickness
 } -cleanup {
     destroy .e
-} -returnCodes [expr {$tk9 ? "error" : "ok"}] -result [expr {$tk9 ? [badDistance -2] : 0}]
+} -returnCodes [expr {$tk91 ? "error" : "ok"}] -result [expr {$tk91 ? [badDistance -2] : 0}]
 
 test spinbox-1.41 {configuration option: "increment"} -setup {
         spinboxPlus .e -borderwidth 2 -highlightthickness 2 -font {Helvetica -12} \
@@ -1304,7 +1307,7 @@ test spinbox-3.15 {SpinboxWidgetCmd procedure, "configure" widget command} -setu
     llength [.e configure]
 } -cleanup {
     destroy .e
-} -result [expr {$tk9 ? 55
+} -result [expr {$tk91 ? 55
     : [package vsatisfies [package present Tk] 8.7-] ? 54
     : 52 }]
 test spinbox-3.16 {SpinboxWidgetCmd procedure, "configure" widget command} -setup {
@@ -4286,7 +4289,7 @@ test spinbox-25.1 {textvariable lives in a non-existing namespace} -setup {
 # cleanup
 rename badDistance {}
 rename noFont {}
-unset tk9
+unset tk9 tk91
 cleanupTests
 return
 

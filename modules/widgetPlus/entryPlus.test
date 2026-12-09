@@ -33,6 +33,9 @@ testConstraint TkAbove8.6 [expr {[package vsatisfies [package provide Tk] 8.7-]}
 # Tk 9 changed some error messages and keeps the fraction of screen
 # distances.
 set tk9 [package vsatisfies [package provide Tk] 9-]
+# The error for a negative -highlightthickness and the additional
+# option were added in Tk 9.1.
+set tk91 [package vsatisfies [package provide Tk] 9.1-]
 proc badDistance {value} {
     if {$::tk9} {
 	return "expected screen distance but got \"$value\""
@@ -397,7 +400,7 @@ test entry-1.28 {configuration option: "highlightthickness" for entry} -setup {
     .e cget -highlightthickness
 } -cleanup {
     destroy .e
-} -returnCodes [expr {$tk9 ? "error" : "ok"}] -result [expr {$tk9 ? [badDistance -2] : 0}]
+} -returnCodes [expr {$tk91 ? "error" : "ok"}] -result [expr {$tk91 ? [badDistance -2] : 0}]
 test entry-1.29 {configuration option: "highlightthickness" for entry} -setup {
     entryPlus .e -borderwidth 2 -highlightthickness 2 -font {Helvetica -12 bold}
     pack .e ; update idletasks
@@ -962,7 +965,7 @@ test entry-3.15 {EntryWidgetCmd procedure, "configure" widget command} -setup {
     llength [.e configure]
 } -cleanup {
     destroy .e
-} -result [expr {$tk9 ? 42
+} -result [expr {$tk91 ? 42
     : [package vsatisfies [package present Tk] 8.7-] ? 41
     : 39 }]
 test entry-3.16 {EntryWidgetCmd procedure, "configure" widget command} -setup {
@@ -4027,7 +4030,7 @@ test entry-25.3 {Bug [2a32225cd1] - Navigation in a password made of several wor
 # cleanup
 rename badDistance {}
 rename noFont {}
-unset tk9
+unset tk9 tk91
 cleanupTests
 return
 
