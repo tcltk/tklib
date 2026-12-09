@@ -30,6 +30,9 @@ if {[lsearch [namespace children] ::tcltest] == -1} {
 
 ::tcltest::testConstraint tk 1
 
+# Windows has no separate keysym for the Enter key of the keypad.
+testConstraint keypadEnter [expr {[tk windowingsystem] ne "win32"}]
+
 lappend auto_path [file dirname [file dirname [file normalize [info script]]]]
 package require chatwidget
 
@@ -946,7 +949,7 @@ test chatwidget-7.4 {Return: no newline is inserted} -setup {
     rmchat
 } -result "\n"
 
-test chatwidget-7.5 {KP_Enter also posts} -setup {
+test chatwidget-7.5 {KP_Enter also posts} -constraints keypadEnter -setup {
     mkchat
     set ::trace {}
 } -body {
@@ -1080,8 +1083,12 @@ test chatwidget-7.14 {configure -font changes the chatwidget fonts} -setup {
     mkchat
     set saved [font configure ChatwidgetFont]
 } -body {
+    # The actual size of a font can differ from the requested one.
     .c configure -font {Courier 15}
-    list [font actual ChatwidgetFont -size] [font actual ChatwidgetBoldFont -size] \
+    list [expr {[font actual ChatwidgetFont -size]
+		== [font actual {Courier 15} -size]}] \
+	[expr {[font actual ChatwidgetBoldFont -size]
+		== [font actual {Courier 15 bold} -size]}] \
 	[font configure ChatwidgetBoldFont -weight] [.c configure -font]
 } -cleanup {
     rmchat
@@ -1089,7 +1096,7 @@ test chatwidget-7.14 {configure -font changes the chatwidget fonts} -setup {
     font configure ChatwidgetBoldFont {*}$saved -weight bold
     font configure ChatwidgetItalicFont {*}$saved -slant italic
     unset -nocomplain saved
-} -result {15 15 bold ChatwidgetFont}
+} -result {1 1 bold ChatwidgetFont}
 
 test chatwidget-7.15 {destroy removes the widget state} -body {
     mkchat
