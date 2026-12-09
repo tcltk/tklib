@@ -23,6 +23,9 @@ namespace import ::tcltest::*
 
 lappend auto_path [file dirname [file dirname [file normalize [info script]]]]
 
+# Windows has no separate keysym for the Enter key of the keypad.
+testConstraint keypadEnter [expr {[tk windowingsystem] ne "win32"}]
+
 # The package requires img::png (see ticket d74509223b), but Tk 8.6 and
 # later read PNG images natively.  Provide a placeholder if Img is not
 # installed, so that the rest of the package can be tested.
@@ -280,6 +283,24 @@ test widget_listsimple-2.6 {Return key adds} -setup {
 } -body {
     type foo
     event generate .ls.e <Key-Return>
+    event generate .ls.e <Key-Return>
+    type bar
+    event generate .ls.e <Key-Return>
+    update
+    set L
+} -cleanup {
+    cleanupLs
+    unset -nocomplain L
+} -result {foo bar}
+
+test widget_listsimple-2.6.1 {Enter key of the keypad adds} -constraints keypadEnter -setup {
+    set L {}
+    mk -listvariable ::L
+    focus -force .ls.e
+    update
+} -body {
+    type foo
+    event generate .ls.e <Key-KP_Enter>
     event generate .ls.e <Key-KP_Enter>
     type bar
     event generate .ls.e <Key-KP_Enter>
