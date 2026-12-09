@@ -1522,7 +1522,9 @@ test Plotchart-311.13 {timechart: wrong # args} -setup {
 # Gantt charts
 
 test Plotchart-312.1 {ganttchart task: description, completed part, rest and percentage} -setup {
-    mkCanvas 500 300
+    # The width of the column of descriptions depends on the font size:
+    # use a canvas large enough for any resolution of the screen.
+    mkCanvas 2000 600
 } -body {
     set p [::Plotchart::createGanttchart .c "1 january 2004" "31 december 2004" 4]
     set ids [$p task "Spring" "1 march 2004" "1 june 2004" 30]
@@ -1804,12 +1806,14 @@ test Plotchart-313.3 {tablechart: widths per column} -setup {
 } -result {75 125}
 
 test Plotchart-313.4 {tablechart: default width spread over the canvas} -setup {
-    mkCanvas 400 300
+    # The left margin depends on the font size: use a canvas large
+    # enough for any resolution of the screen.
+    mkCanvas 2000 300
 } -body {
     set t [::Plotchart::createTableChart .c {A B}]
     $t row {1 2}
     set xs [lmap c [items celltext] {lindex [.c coords $c] 0}]
-    list [expr {[lindex $xs 0] < 200 && [lindex $xs 1] > 200}] [expr {[lindex $xs 1] - [lindex $xs 0] > 50}]
+    list [expr {[lindex $xs 0] < 1000 && [lindex $xs 1] > 1000}] [expr {[lindex $xs 1] - [lindex $xs 0] > 50}]
 } -cleanup {
     cleanupPlot
 } -result {1 1}

@@ -1368,7 +1368,9 @@ test Plotchart-109.1 {legend: entries with line, text and frame} -setup {
 } -result {{{Series 1} {Series 2}} {red blue} rectangle white black {{Series 1}} {{Series 2}} 1}
 
 test Plotchart-109.2 {legend: default position top-right inside the plot} -setup {
-    mkCanvas
+    # The size of the legend depends on the font size: use a canvas
+    # large enough for any resolution of the screen.
+    mkCanvas 1000 700
 } -body {
     set p [::Plotchart::createXYPlot .c {0 10 2} {0 10 2}]
     $p legend s1 "Series 1"
@@ -1463,7 +1465,9 @@ test Plotchart-109.8 {legendconfig -background and -border} -setup {
 } -result {yellow red {{}} {{}}}
 
 test Plotchart-109.9 {legendconfig -position: the four corners} -setup {
-    mkCanvas
+    # The size of the legend depends on the font size: use a canvas
+    # large enough for any resolution of the screen.
+    mkCanvas 1000 700
 } -body {
     set p [::Plotchart::createXYPlot .c {0 10 2} {0 10 2}]
     lassign [pix $p 0 10] px1 py1
@@ -2378,15 +2382,17 @@ test Plotchart-115.8 {plotconfig: only new plots are affected} -setup {
 } -result {black red}
 
 test Plotchart-115.9 {plotconfig: margins determine the plot area} -setup {
-    ::Plotchart::plotconfig xyplot margin left 150 top 50 right 60 bottom 70
-    mkCanvas
+    # The margins have a lower limit which depends on the font size:
+    # use a canvas large enough for any resolution of the screen.
+    ::Plotchart::plotconfig xyplot margin left 400 top 200 right 300 bottom 250
+    mkCanvas 1000 800
 } -body {
     set p [::Plotchart::createXYPlot .c {0 10 2} {0 10 2}]
     list [R [pix $p 0 10] 0] [R [pix $p 10 0] 0]
 } -cleanup {
     cleanupPlot
     ::Plotchart::plotconfig xyplot margin left default top default right default bottom default
-} -result {{150 50} {340 230}}
+} -result {{400 200} {700 550}}
 
 test Plotchart-115.10 {plotconfig: axis colour, thickness and number format} -setup {
     ::Plotchart::plotconfig xyplot bottomaxis color blue

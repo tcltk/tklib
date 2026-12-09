@@ -207,13 +207,15 @@ test Plotchart-201.1 {createXYPlot: axes with ticks and labels} -setup {
 } -result {1 {0 20 40 60 80 100} {0 10 20 30 40 50} {line text} {line text} 4}
 
 test Plotchart-201.2 {createXYPlot: plot area fills the canvas minus the margins} -setup {
-    mkCanvas
+    # The margins depend on the font size: use a canvas large enough
+    # for any resolution of the screen.
+    mkCanvas 1000 700
 } -body {
     set p [::Plotchart::createXYPlot .c {0 100 20} {0 50 10}]
     lassign [pix $p 0 0] x0 y0
     lassign [pix $p 100 50] x1 y1
-    list [expr {$x0 > 0 && $x0 < 200}] [expr {$x1 > 200 && $x1 < 400}] \
-	[expr {$y1 > 0 && $y1 < 150}] [expr {$y0 > 150 && $y0 < 300}] \
+    list [expr {$x0 > 0 && $x0 < 500}] [expr {$x1 > 500 && $x1 < 1000}] \
+	[expr {$y1 > 0 && $y1 < 350}] [expr {$y0 > 350 && $y0 < 700}] \
 	[samePixels [lrange [.c coords [lindex [items xaxis] 0]] 0 3] [list $x0 $y0 $x1 $y0]]
 } -cleanup {
     cleanupPlot

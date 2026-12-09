@@ -547,13 +547,15 @@ test Plotchart-404.2 {performance profile plot: best method highest} -setup {
 } -result {green red 1.00 {2.00 1.00}}
 
 test Plotchart-404.3 {performance profile: legend at the bottom right} -setup {
-    mkCanvas 400 400
+    # The size of the legend depends on the font size: use a canvas
+    # large enough for any resolution of the screen.
+    mkCanvas 1000 1000
 } -body {
     set p [::Plotchart::createPerformanceProfile .c 3]
     $p plot {a {1 2} b {2 1}}
     $p legend a "Method A"
     lassign [.c bbox legendbg] x1 y1 x2 y2
-    list [expr {$x1 > 200}] [expr {$y1 > 200}]
+    list [expr {$x1 > 500}] [expr {$y1 > 500}]
 } -cleanup {
     cleanupPlot
 } -result {1 1}
