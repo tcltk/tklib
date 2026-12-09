@@ -1391,6 +1391,11 @@ foreach {i cmd base class} $::widgetPlusTest::kinds {
     } else {
         set added {<<Redo>> <<Undo>>}
     }
+    # The Plus tags of the classic widgets disable the Insert key, which
+    # has no binding in the original tags on Windows.
+    if {$class in {Entry Spinbox} && "<Key-Insert>" ni [bind $class]} {
+        lappend added <Key-Insert>
+    }
     test widgetPlus-11.1.$i "bindtag ${class}Plus has the bindings of $class" -body {
         list [lsort [lmap e [bind ${class}Plus] {
                 if {$e in [bind $class]} continue
