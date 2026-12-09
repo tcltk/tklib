@@ -52,6 +52,23 @@ proc kmc {args} {
 set khimMainState [wm state .]
 wm deiconify .
 
+# Give the focus to a window and wait until it has it: the key events
+# are lost if the application does not have the focus.  The window
+# manager can take the focus away shortly after it was set (for example
+# when another toplevel has just been closed), so check that the window
+# still has the focus after the pending events were processed.
+proc waitFocus {w} {
+    for {set i 0} {$i < 100 && [winfo exists $w]} {incr i} {
+	focus -force $w
+	update
+	after 10
+	update
+	if {[winfo exists $w] && [focus] eq $w} {
+	    break
+	}
+    }
+}
+
 proc keys {w args} {
     foreach k $args {
 	event generate $w <KeyPress-$k>
@@ -71,7 +88,7 @@ proc khimWidget {class w args} {
     set i [lsearch -exact $tags [winfo class $w]]
     bindtags $w [linsert $tags $i KHIM]
     update
-    focus -force $w
+    waitFocus $w
     update
     return $w
 }
@@ -80,13 +97,27 @@ proc khimWidget {class w args} {
 # (used to drive modal dialogs).  Errors in the script are recorded in
 # ::khimTestErrors; if the window does not appear in time, or the
 # script fails, the window is destroyed so that the modal wait ends.
+#
+# The script normally closes the window.  If it does not (for example
+# because the window did not get the focus and the simulated key presses
+# were lost), the watchdog destroys it to avoid hanging the test suite.
 set khimTestErrors {}
+set khimWatchdog {}
+proc onWindowWatchdog {t} {
+    if {[winfo exists $t]} {
+	lappend ::khimTestErrors "watchdog: $t was not closed"
+	destroy $t
+    }
+}
 proc onWindow {w script {n 500}} {
     after 10 [list onWindowPoll $w $script $n]
 }
 proc onWindowPoll {w script n} {
     if {[winfo exists $w] && [winfo ismapped $w]} {
 	update idletasks
+	after cancel $::khimWatchdog
+	set ::khimWatchdog \
+	    [after 10000 [list onWindowWatchdog [winfo toplevel $w]]]
 	if {[catch {uplevel #0 $script} msg]} {
 	    lappend ::khimTestErrors $msg
 	    catch {destroy [winfo toplevel $w]}
@@ -111,7 +142,7 @@ proc cleanupAll {} {
     set ::khimTestErrors {}
     removeCMapTraces
     restoreConfig
-    focus -force .
+    waitFocus .
     update
 }
 
@@ -146,8 +177,7 @@ proc withCharMap {w script} {
     set m $t.khimcmap
     removeCMapTraces
     onWindow $m.c [list apply [list {m c} $script] $m $m.c]
-    focus -force $w
-    update
+    waitFocus $w
     keys $w Pause Pause
 }
 
@@ -497,7 +527,7 @@ test khim-4.16 {compose: widget without the KHIM bindtag is unaffected} -setup {
     entry .e
     pack .e
     update
-    focus -force .e
+    waitFocus .e
     update
 } -body {
     keys .e Pause apostrophe e
@@ -570,7 +600,7 @@ test khim-5.2 {character map: typed character is selected, OK inserts it} -setup
     khimWidget entry .e
 } -body {
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c A
 	$m.f.b1 invoke
     }
@@ -585,7 +615,7 @@ test khim-5.3 {character map: Return inserts the selected character} -setup {
     .e icursor 1
 } -body {
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c b Return
     }
     list [.e get] $::khimTestErrors
@@ -597,7 +627,7 @@ test khim-5.4 {character map: space inserts the selected character} -setup {
     khimWidget entry .e
 } -body {
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c Z space
     }
     list [.e get] $::khimTestErrors
@@ -609,7 +639,7 @@ test khim-5.5 {character map: Cancel inserts nothing} -setup {
     khimWidget entry .e
 } -body {
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c A
 	$m.f.b2 invoke
     }
@@ -622,7 +652,7 @@ test khim-5.6 {character map: Escape inserts nothing} -setup {
     khimWidget entry .e
 } -body {
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c A Escape
     }
     list [.e get] [winfo exists .khimcmap] $::khimTestErrors
@@ -636,7 +666,7 @@ test khim-5.7 {character map: cursor keys move the selection} -setup {
     set res {}
     foreach k {Right Left Down Up} {
 	withCharMap .e [string map [list %K $k] {
-	    focus -force $c
+	    waitFocus $c
 	    keys $c M %K Return
 	}]
 	lappend res [.e get]
@@ -654,7 +684,7 @@ test khim-5.8 {character map: Home and End move within the row} -setup {
     set res {}
     foreach k {Home End} {
 	withCharMap .e [string map [list %K $k] {
-	    focus -force $c
+	    waitFocus $c
 	    keys $c M %K Return
 	}]
 	lappend res [.e get]
@@ -671,7 +701,7 @@ test khim-5.9 {character map: Prior and Next move by a code page} -setup {
 } -body {
     set res {}
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c A Next
 	lappend ::res [$m.spin get]
 	keys $c Next Prior Return
@@ -687,7 +717,7 @@ test khim-5.10 {character map: Control-Home and Control-End} -setup {
 } -body {
     set res {}
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c A
 	event generate $c <Control-End>
 	lappend ::res [$m.spin get]
@@ -706,7 +736,7 @@ test khim-5.11 {character map: Shift-Home and Shift-End move within the page} -s
 } -body {
     set res {}
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c A Next
 	event generate $c <Shift-End>
 	keys $c Return
@@ -714,7 +744,7 @@ test khim-5.11 {character map: Shift-Home and Shift-End move within the page} -s
     lappend res [.e get]
     .e delete 0 end
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c A Next
 	event generate $c <Shift-Home>
 	keys $c Right Return
@@ -729,7 +759,7 @@ test khim-5.12 {character map: selection does not move below U+0000} -setup {
     khimWidget entry .e
 } -body {
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	event generate $c <Control-Home>
 	keys $c Up Prior Left Right Right Return
     }
@@ -743,7 +773,7 @@ test khim-5.13 {character map: selection does not move above U+FFFF} -setup {
     set res {}
 } -body {
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	event generate $c <Control-End>
 	keys $c Down Next Right
 	lappend ::res [$m.spin get]
@@ -761,7 +791,7 @@ test khim-5.14 {character map: clicking a cell selects it} -setup {
     khimWidget entry .e
 } -body {
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c A
 	clickCell $c 6 3
 	keys $c Return
@@ -775,7 +805,7 @@ test khim-5.15 {character map: double click inserts and dismisses} -setup {
     khimWidget entry .e
 } -body {
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c A
 	clickCell $c 7 10
 	foreach {x0 y0 x1 y1} [$c bbox text&&row7&&col10] break
@@ -796,7 +826,7 @@ test khim-5.16 {character map: mouse wheel moves by a row} -setup {
     set res {}
     foreach d {-120 120} {
 	withCharMap .e [string map [list %D $d] {
-	    focus -force $c
+	    waitFocus $c
 	    keys $c M
 	    event generate $c <MouseWheel> -delta %D
 	    keys $c Return
@@ -816,7 +846,7 @@ test khim-5.17 {character map: shifted mouse wheel moves by a character} -setup 
     set res {}
     foreach d {-120 120} {
 	withCharMap .e [string map [list %D $d] {
-	    focus -force $c
+	    waitFocus $c
 	    keys $c M
 	    event generate $c <Shift-MouseWheel> -delta %D
 	    keys $c Return
@@ -836,7 +866,7 @@ test khim-5.18 {character map: X11 wheel buttons} -constraints x11 -setup {
     set res {}
     foreach b {4 5} {
 	withCharMap .e [string map [list %B $b] {
-	    focus -force $c
+	    waitFocus $c
 	    keys $c M
 	    event generate $c <ButtonPress-%B>
 	    event generate $c <ButtonRelease-%B>
@@ -855,7 +885,7 @@ test khim-5.19 {character map: code page spinbox} -setup {
     khimWidget entry .e
 } -body {
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c A
 	$m.spin delete 0 end
 	$m.spin insert 0 4
@@ -871,7 +901,7 @@ test khim-5.20 {character map: hexadecimal code page in the spinbox} -setup {
     khimWidget entry .e
 } -body {
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c A
 	$m.spin delete 0 end
 	$m.spin insert 0 0x20
@@ -929,7 +959,7 @@ test khim-5.23 {character map: Copy puts the selected character on the clipboard
     set res {}
 } -body {
     withCharMap .e {
-	focus -force $c
+	waitFocus $c
 	keys $c Q
 	event generate $c <<Copy>>
 	lappend ::res [clipboard get]
@@ -948,7 +978,7 @@ test khim-5.24 {character map: posted in a non-root toplevel} -setup {
 } -body {
     withCharMap .top.e {
 	lappend ::res $m
-	focus -force $c
+	waitFocus $c
 	keys $c x Return
     }
     lappend res [.top.e get] $::khimTestErrors
@@ -962,7 +992,7 @@ test khim-5.25 {character map: text widget} -setup {
 } -body {
     keys .t a
     withCharMap .t {
-	focus -force $c
+	waitFocus $c
 	event generate $c <Control-Home>
 	keys $c Next Next Next Next Right Return
     }
@@ -1288,7 +1318,7 @@ test khim-7.13 {getOptions: changing the Compose key} -setup {
     withOptions {
 	onWindow .khim.composeKey.l {
 	    lappend ::res [wm title .khim.composeKey]
-	    focus -force .khim.composeKey.l
+	    waitFocus .khim.composeKey.l
 	    keys .khim.composeKey.l F12
 	}
 	.khim.b1 invoke
@@ -1324,13 +1354,13 @@ test khim-7.15 {getOptions: new Compose key works in a widget} -setup {
 } -body {
     withOptions {
 	onWindow .khim.composeKey.l {
-	    focus -force .khim.composeKey.l
+	    waitFocus .khim.composeKey.l
 	    keys .khim.composeKey.l F11
 	}
 	.khim.b1 invoke
 	.khim.bf.ok invoke
     }
-    focus -force .e
+    waitFocus .e
     update
     keys .e Pause a b F11 a b
     list [.e get] $::khimTestErrors
@@ -1338,16 +1368,20 @@ test khim-7.15 {getOptions: new Compose key works in a widget} -setup {
     cleanupAll
 } -result [list ab\u0444 {}]
 
+# The message box is native on some platforms and would block the test
+# suite: replace tk_messageBox for the time of the test.
 test khim-7.16 {getOptions: sequence must be two characters long} -setup {
     khim::setConfig 1.0 1 Pause [list ab x]
     set res {}
+    rename ::tk_messageBox ::khimSavedMessageBox
+    proc ::tk_messageBox {args} {
+	lappend ::res [dict get $args -message] [dict get $args -type] \
+	    [dict get $args -icon] [dict get $args -parent]
+	return ok
+    }
 } -body {
     withOptions {
 	foreach seq {a abc {}} {
-	    onWindow .khim.__tk__messagebox {
-		lappend ::res [.khim.__tk__messagebox.msg cget -text]
-		.khim.__tk__messagebox.ok invoke
-	    }
 	    setSequence $seq y
 	    .khim.lf1.f3.b1 invoke
 	}
@@ -1356,9 +1390,11 @@ test khim-7.16 {getOptions: sequence must be two characters long} -setup {
     }
     lappend res [cfgMap] $::khimTestErrors
 } -cleanup {
+    rename ::tk_messageBox {}
+    rename ::khimSavedMessageBox ::tk_messageBox
     cleanupAll
     unset -nocomplain res
-} -result [list {*}[lrepeat 3 [kmc "Composed sequence must be two characters long"]] \
+} -result [list {*}[lrepeat 3 [kmc "Composed sequence must be two characters long"] ok error .khim] \
 	       1 {ab x} {}]
 
 test khim-7.17 {getOptions: Help button shows help} -setup {
@@ -1382,7 +1418,7 @@ test khim-7.18 {getOptions: Unicode button selects a character} -setup {
 } -body {
     withOptions {
 	onWindow .khim.khimcmap.c {
-	    focus -force .khim.khimcmap.c
+	    waitFocus .khim.khimcmap.c
 	    keys .khim.khimcmap.c Q Return
 	}
 	setSequence qq {}
@@ -1491,6 +1527,10 @@ rename cleanupAll {}
 rename clickCell {}
 rename withCharMap {}
 rename withOptions {}
+after cancel $khimWatchdog
+unset khimWatchdog
+rename onWindowWatchdog {}
+rename waitFocus {}
 rename setSequence {}
 rename missingMessages {}
 rename restoreConfig {}
