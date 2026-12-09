@@ -1374,15 +1374,18 @@ test ntext-13.8 {overwrite mode without the block cursor changes the cursor colo
     set ::ntext::useBlockCursor 0
     mkText "abc"
 } -body {
-    set r [list [.t cget -insertbackground]]
+    # The default cursor color depends on the platform.
+    set color [.t cget -insertbackground]
     key .t <Key-Insert>
-    lappend r [.t cget -blockcursor] [.t cget -insertbackground]
+    set r [list [.t cget -blockcursor] [.t cget -insertbackground]]
     key .t <Key-Insert>
-    lappend r [.t cget -insertbackground]
+    lappend r [expr {[.t cget -insertbackground] eq $color}] \
+	[expr {$color ne "red"}]
 } -cleanup {
     destroy .t
     restoreVars
-} -result {{#000000} 0 red #000000}
+    unset -nocomplain color r
+} -result {0 red 1 1}
 
 # Bug: on <FocusIn> in insert mode, ::ntext::DefineCursor replaces the
 # widget's -insertbackground by its -foreground, because it has not yet
