@@ -249,14 +249,17 @@ test persistentSelection-3.7 {report text: last value from several monitored wid
     settle
     .u tag add sel 1.0 1.5
     settle
-    set res [list [.t tag ranges sel] [primary]]
+    # Only on X11 a widget loses its selection when another widget
+    # takes the PRIMARY selection.
+    set res [list [expr {[tk windowingsystem] ne "x11"
+			 || [.t tag ranges sel] eq ""}] [primary]]
     .u tag remove sel 1.0 end
     settle
     lappend res [primary]
 } -cleanup {
     destroy .t .u
     reset
-} -result {{} other other}
+} -result {1 other other}
 
 test persistentSelection-3.8 {report text: selection claimed by an unmonitored widget} -setup {
     reset
