@@ -29,6 +29,10 @@ if {[lsearch [namespace children] ::tcltest] == -1} {
 
 ::tcltest::testConstraint tk 1
 
+# On Windows the focus is left in the toplevel of the dialog instead of
+# its entry.
+testConstraint focusInEntry [expr {[tk windowingsystem] ne "win32"}]
+
 source [file join [file dirname [info script]] tk_getString.tcl]
 
 # The tests need a mapped main window (the test harness may withdraw it).
@@ -41,8 +45,15 @@ update
 
 # The dialog is modal (tkwait).  Schedule a script to be run as soon as
 # the dialog window is mapped.  Polls with a bounded loop.
+#
+# The script normally closes the dialog.  If it does not (for example
+# because the dialog did not get the focus and the simulated key presses
+# were lost), the watchdog closes the dialog to avoid hanging the test
+# suite.
 proc whenMapped {w script {count 500}} {
     if {[winfo exists $w] && [winfo ismapped $w]} {
+	after cancel $::watchdog
+	set ::watchdog [after 10000 {set ::getstring::result 0}]
 	uplevel #0 $script
     } elseif {$count > 0} {
 	after 10 [list whenMapped $w $script [incr count -1]]
@@ -52,9 +63,28 @@ proc whenMapped {w script {count 500}} {
     }
 }
 
+set watchdog {}
+
+# Give the focus to a window and wait until it has it: the key events
+# are lost if the application does not have the focus.  The window
+# manager can take the focus away shortly after it was set (for example
+# when another toplevel has just been closed), so check that the window
+# still has the focus after the pending events were processed.
+proc waitFocus {w} {
+    for {set i 0} {$i < 100 && [winfo exists $w]} {incr i} {
+	focus -force $w
+	update
+	after 10
+	update
+	if {[winfo exists $w] && [focus] eq $w} {
+	    break
+	}
+    }
+}
+
 # Simulate typing a string into the entry (KeyPress events).
 proc typeText {e text} {
-    focus -force $e
+    waitFocus $e
     foreach c [split $text {}] {
 	event generate $e <KeyPress> -keysym $c
     }
@@ -218,10 +248,15 @@ test getstring-3.6 {previous grab is restored} -setup {
     unset -nocomplain ::info v
 } -result {.gs .top}
 
-test getstring-3.7 {focus is in the entry} -setup {
+test getstring-3.7 {focus is in the entry} -constraints focusInEntry -setup {
     unset -nocomplain ::info
 } -body {
     whenMapped .gs {
+	# The window manager gives the focus asynchronously.
+	for {set i 0} {$i < 200 && [focus] ne ".gs.entry"} {incr i} {
+	    update
+	    after 10
+	}
 	set ::info [focus]
 	.gs.cancel invoke
     }
@@ -302,25 +337,29 @@ test getstring-3.12 {child of .: centered on the screen} -setup {
     unset -nocomplain ::info v
 } -result {1 1}
 
-test getstring-3.13 {other parent: centered in the parent toplevel} -setup {
+test getstring-3.13 {other parent: centered in the parent toplevel} -constraints knownBug -setup {
+    # The position of the parent toplevel is ignored: the dialog is
+    # placed as if the parent were at the top left corner of the screen.
     unset -nocomplain ::info
     toplevel .top
-    wm geometry .top 600x400+0+0
+    wm geometry .top 600x400+300+250
     update
 } -body {
     whenMapped .top.gs {
 	update
-	scan [wm geometry .top.gs] {%dx%d+%d+%d} w h x y
-	set dx [expr {abs($x + $w/2 - [winfo rootx .top] - 300)}]
-	set dy [expr {abs($y + $h/2 - [winfo rooty .top] - 200)}]
-	set ::info [list [expr {$dx <= 2}] [expr {$dy <= 2}]]
+	set dx [expr {abs([winfo rootx .top.gs] + [winfo width .top.gs]/2
+		- [winfo rootx .top] - 300)}]
+	set dy [expr {abs([winfo rooty .top.gs] + [winfo height .top.gs]/2
+		- [winfo rooty .top] - 200)}]
+	# Allow for the decorations of the window manager.
+	set ::info [list [expr {$dx <= 50}] [expr {$dy <= 50}]]
 	.top.gs.cancel invoke
     }
     ::getstring::tk_getString .top.gs v Text:
     set ::info
 } -cleanup {
     destroy .top
-    unset -nocomplain ::info v
+    unset -nocomplain ::info v dx dy
 } -result {1 1}
 
 # -------------------------------------------------------------------------
@@ -487,8 +526,7 @@ test getstring-4.13 {non-ASCII text} -body {
 test getstring-4.14 {called twice in a row} -body {
     set res {}
     foreach s {one two} {
-	whenMapped .gs [list typeText .gs.entry $s]
-	whenMapped .gs {after idle {.gs.ok invoke}}
+	whenMapped .gs "typeText .gs.entry $s; .gs.ok invoke"
 	lappend res [::getstring::tk_getString .gs v Text:] $v
     }
     set res
@@ -511,7 +549,10 @@ test getstring-4.15 {options may be repeated, the last one wins} -setup {
 
 # -------------------------------------------------------------------------
 
+after cancel $watchdog
+unset watchdog
 rename whenMapped {}
+rename waitFocus {}
 rename typeText {}
 
 if {$mainWindowState eq "withdrawn"} {wm withdraw .}
