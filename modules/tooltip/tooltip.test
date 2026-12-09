@@ -31,6 +31,10 @@ if {[lsearch [namespace children] ::tcltest] == -1} {
 
 ::tcltest::testConstraint tk 1
 
+# Only on X11 the menu shown in the menubar is a clone, a Tk window
+# which can be given events.
+testConstraint menubarClone [expr {[tk windowingsystem] eq "x11"}]
+
 lappend auto_path [file dirname [file dirname [file normalize [info script]]]]
 package require tooltip
 
@@ -963,7 +967,7 @@ test tooltip-5.8 {text tag tooltip} -setup {
     unset -nocomplain res x y w h
 } -result {1 1 {tooltip one text}}
 
-test tooltip-5.9 {menubar cascade item tooltip} -setup {
+test tooltip-5.9 {menubar cascade item tooltip} -constraints menubarClone -setup {
     away
     toplevel .top
     .top configure -menu [menu .top.menu]
@@ -986,7 +990,7 @@ test tooltip-5.9 {menubar cascade item tooltip} -setup {
     unset -nocomplain clone
 } -result {1 {This is a menu tooltip}}
 
-test tooltip-5.10 {menubar cascade item tooltip by label} -setup {
+test tooltip-5.10 {menubar cascade item tooltip by label} -constraints menubarClone -setup {
     away
     toplevel .top
     .top configure -menu [menu .top.menu]
