@@ -57,7 +57,15 @@ proc readFile {path} {
     return $d
 }
 
+# Some commands do not close the file when they fail, and an open file
+# cannot be deleted on Windows: close the channels left open first.
+set dataChannels [chan names]
 proc cleanData {} {
+    foreach ch [chan names] {
+	if {$ch ni $::dataChannels} {
+	    catch {close $ch}
+	}
+    }
     foreach f [glob -nocomplain -directory $::dataDir *] {
 	file delete -force $f
     }
@@ -343,7 +351,7 @@ test map::box-4.6 {store memory: unknown id} -setup {
 # -------------------------------------------------------------------------
 
 removeDirectory mapTestData
-unset dataDir
+unset dataDir dataChannels
 foreach p {writeFile readFile cleanData mkStore} {rename $p {}}
 
 ::tcltest::cleanupTests
