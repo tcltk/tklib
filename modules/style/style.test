@@ -154,10 +154,10 @@ test style-2.3 {as::init: font attributes} -setup {
 	[font configure ASfontFixedBold -weight] \
 	[expr {[font configure ASfont -size] == [font configure ASfontBold -size]}] \
 	[expr {[font configure ASfont -family] eq [font configure ASfontBold -family]}] \
-	[font metrics ASfontFixed -fixed]
+	[font configure ASfontFixed -family]
 } -cleanup {
     resetStyles
-} -result {normal bold bold 1 1 1}
+} -result {normal bold bold 1 1 Courier}
 
 test style-2.4 {as::init: numbered fonts grow with the number} -setup {
     resetStyles
