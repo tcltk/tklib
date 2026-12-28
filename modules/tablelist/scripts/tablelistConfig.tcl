@@ -2185,6 +2185,9 @@ proc tablelist::doColConfig {col win opt val} {
 		    redisplayColWhenIdle $win $col
 		}
 		updateViewWhenIdle $win
+	    } elseif {$val == 0} {
+		redisplayColWhenIdle $win $col
+		updateViewWhenIdle $win
 	    }
 	}
 
@@ -3025,6 +3028,7 @@ proc tablelist::doCellConfig {row col win opt val {skipParts 0}} {
     variable snipSides
     variable pu
     upvar ::tablelist::ns${win}::data data
+    set rowSav $row
     foreach {row p w inBody diff} [getConfigParams $win $row] {}
 
     switch -- $opt {
@@ -3617,10 +3621,6 @@ proc tablelist::doCellConfig {row col win opt val {skipParts 0}} {
 		set data($name) $val
 	    }
 
-	    if {$inBody && $row == $data(editRow) && $col == $data(editCol)} {
-		return ""
-	    }
-
 	    set pixels [lindex $data(colList) [expr {2*$col}]]
 	    if {$pixels == 0} {			;# convention: dynamic width
 		if {$data($col-maxPixels) > 0} {
@@ -3631,7 +3631,7 @@ proc tablelist::doCellConfig {row col win opt val {skipParts 0}} {
 	    }
 	    set aux [getAuxData $win $key $col auxType auxWidth $pixels]
 	    if {$auxType >= 2} {				;# window
-		doCellConfig $row $col $win -window $data($key,$col-window)
+		doCellConfig $rowSav $col $win -window $data($key,$col-window)
 	    }
 	}
 
@@ -3969,6 +3969,9 @@ proc tablelist::doCellConfig {row col win opt val {skipParts 0}} {
 		# Delete the old cell content between the two tabs,
 		# and insert the text and the auxiliary object
 		#
+		if {$auxType == 3} {			;# dynamic-width window
+		    computeColWidth $win $col ;# needed by the manageAuxWin proc
+		}
 		findTabs $win $w [expr {$row + $diff}] $col $col tabIdx1 tabIdx2
 		if {$multiline} {
 		    updateMlCell $w $tabIdx1+1$pu $tabIdx2 $msgScript $aux \
@@ -3995,7 +3998,9 @@ proc tablelist::doCellConfig {row col win opt val {skipParts 0}} {
 		set indentWidth $indentWidthSav
 		set newElemWidth [getElemWidth $win $text $auxType $auxWidth \
 				  $indentWidth $cellFont]
-		if {$newElemWidth > $data($col-elemWidth)} {
+		if {$auxType == 3} {			;# dynamic-width window
+		    adjustColumns $win {} 1
+		} elseif {$newElemWidth > $data($col-elemWidth)} {
 		    set data($col-elemWidth) $newElemWidth
 		    set data($col-widestCount) 1
 		    if {$newElemWidth > $data($col-reqPixels)} {
@@ -4008,11 +4013,9 @@ proc tablelist::doCellConfig {row col win opt val {skipParts 0}} {
 		    if {$oldElemWidth < $data($col-elemWidth) &&
 			$newElemWidth == $data($col-elemWidth)} {
 			incr data($col-widestCount)
-		    } elseif {($oldElemWidth == $data($col-elemWidth) &&
-			       $newElemWidth < $oldElemWidth &&
-			       [incr data($col-widestCount) -1] == 0) ||
-			      ($callerProc eq "tablelist::doCellConfig" &&
-			       $auxType == 3)} {	;# dynamic-width window
+		    } elseif {$oldElemWidth == $data($col-elemWidth) &&
+			      $newElemWidth < $oldElemWidth &&
+			      [incr data($col-widestCount) -1] == 0} {
 			adjustColumns $win $col 1
 		    }
 		}

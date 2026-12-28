@@ -1439,6 +1439,9 @@ proc tablelist::getAuxData {win key col auxTypeName auxWidthName {pixels 0}} {
 	    set auxWidth [expr {$pixels == 0 ?
 		$data($key,$col-reqWidth) - 2*$data(margin) :
 		$pixels + $data($col-delta)}]
+	    if {$auxWidth < 1} {
+		set auxWidth 1
+	    }
 	} else {
 	    set auxType 2				;# static-width window
 	    set auxWidth $data($key,$col-reqWidth)
@@ -1694,11 +1697,16 @@ proc tablelist::manageAuxWin {w aux auxType alignment} {
 
     if {$auxType == 2} {				;# static-width window
 	place $aux.w -anchor $anchor -relwidth "" -relx $relX
-	return 1
+	return 0
     } else {						;# dynamic-width window
 	place $aux.w -anchor $anchor -relwidth 1.0 -relx $relX
+
 	set win [winfo parent $w]
+	if {[winfo name $w] ne "body"} {
+	    set win [winfo parent $win]
+	}
 	upvar ::tablelist::ns${win}::data data
+
 	set idx [string last "," $aux]
 	set col [string range $aux [incr idx] end]
 	set totalColWidth [colWidth $win $col -total]
@@ -2957,7 +2965,7 @@ proc tablelist::adjustColumns {win whichWidths stretchCols} {
 	    lower $w
 	} else {
 	    set labelPixels [expr {$pixels + 2*$data(charWidth)}]
-	    if {$aquaTheme} {
+	    if {$aquaTheme && $col < $data(colCount) - 1} {
 		incr labelPixels
 	    }
 

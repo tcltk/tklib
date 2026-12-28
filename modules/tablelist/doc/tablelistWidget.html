@@ -14,7 +14,7 @@
   <div>
     <h1>The <code><b>tablelist::tablelist</b></code> Command</h1>
 
-    <h2>For Tablelist Version 7.13</h2>
+    <h2>For Tablelist Version 7.13.1</h2>
 
     <h3>by</h3>
 
@@ -7218,6 +7218,25 @@ proc updateWindow {tbl row col w args} {
         This option overrides <a href="#col_stretchwindow">the one of the same
         name</a> for the column containing the given cell if the specified
         value is not an empty string (which is explicitly allowed).</dd>
+
+        <dd class="tm"><b>REMARK:</b>&nbsp; In a dynamic-width column, if a
+        cell contains an embedded window and has&nbsp;
+        <code><b>-stretchwindow</b> 1</code>&nbsp; then the column's
+        <i>total</i> width (including the margins) will be adapted to the
+        window's requested width, whereas in case&nbsp;
+        <code><b>-stretchwindow</b> 0</code>,&nbsp; the column's <i>net</i>
+        width (excluding the margins) will be adapted to the window's requested
+        width.&nbsp; In the rare case that a cell has&nbsp;
+        <code><b>-stretchwindow</b> 1</code>&nbsp; and another cell of the same
+        column has&nbsp; <code><b>-stretchwindow</b> 0</code>,&nbsp; this can
+        cause that the right or left edge (or both) of the first cell's
+        embedded window no longer sticks to the cell's right or left edge (or
+        both) (depending on the column's alignment).&nbsp; The easiest way to
+        work around this issue is to invoke&nbsp; <code><i>pathName</i>
+        <b><a href="#columnconfigure">columnconfigure</a></b>
+        <i>columnIndex</i> <b><a href="#col_width">-width</a></b>
+        0</code>&nbsp; after populating the tablelist widget (this will
+        redisplay the column, including its embedded windows).</dd>
 
         <dt class="tm" id="cell_text"><code><b>-text</b>
         <i>text</i></code></dt>

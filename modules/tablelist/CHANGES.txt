@@ -1,5 +1,15 @@
-What is new in Tablelist 7.13?
-------------------------------
+What is new in Tablelist 7.13.1?
+--------------------------------
+
+1. Fixed two bugs related to the "-stretchwindow" option, introduced in
+   the previous release (thanks to Nicolas Bats and Ralf Fassel for
+   their bug reports).
+
+2. Fixed an aqua-specific bug introduced in the previous release (thanks
+   to Nicolas Bats for his bug report).
+
+What was new in Tablelist 7.13?
+-------------------------------
 
 1. If the value of the "-setfocus" option is true (the default) then
    now not only the <Button-1> event, but also <Shift-Button-1>,
