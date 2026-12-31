@@ -3969,7 +3969,7 @@ proc tablelist::doCellConfig {row col win opt val {skipParts 0}} {
 		# Delete the old cell content between the two tabs,
 		# and insert the text and the auxiliary object
 		#
-		if {$auxType == 3} {			;# dynamic-width window
+		if {$pixels == 0 && $auxType == 3} {   ;# dyn.-width col. & win.
 		    computeColWidth $win $col ;# needed by the manageAuxWin proc
 		}
 		findTabs $win $w [expr {$row + $diff}] $col $col tabIdx1 tabIdx2
