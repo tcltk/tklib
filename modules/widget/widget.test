@@ -221,11 +221,11 @@ test widget-5.3 {scrolledwindow: setwidget connects the scrollbars} -constraints
 } -body {
     .sw setwidget .sw.t
     update
-    list [winfo manager .sw.t] [.sw.t cget -yscrollcommand] ne {} \
+    list [winfo manager .sw.t] [expr {[.sw.t cget -yscrollcommand] ne {}}] \
         [winfo ismapped .sw.vscroll] [winfo ismapped .sw.hscroll]
 } -cleanup {
     destroy .sw
-} -match glob -result {grid * ne {} 1 1}
+} -result {grid 1 1 1}
 
 test widget-5.4 {scrolledwindow: -scrollbar vertical} -constraints {
     knownBug

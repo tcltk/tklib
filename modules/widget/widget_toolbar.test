@@ -178,11 +178,12 @@ test widget_toolbar-2.5 {add: automatic symbol} -setup {
     set s1 [.tb add button]
     set s2 [.tb add button %AUTO% -text X]
     list [string match _button* $s1] [string match _button* $s2] \
-        [expr {$s1 ne $s2}] [lsort [.tb items]] eq [lsort [list $s1 $s2]]
+        [expr {$s1 ne $s2}] \
+        [expr {[lsort [.tb items]] eq [lsort [list $s1 $s2]]}]
 } -cleanup {
     destroy .tb
     unset -nocomplain s1 s2
-} -match glob -result {1 1 1 * eq *}
+} -result {1 1 1 1}
 
 test widget_toolbar-2.6 {add: existing widget} -setup {
     mktb
