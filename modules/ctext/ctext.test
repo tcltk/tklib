@@ -314,11 +314,12 @@ test ctext-2.6 {configure: -linemapfg and -linemapbg} -setup {
 } -body {
     .t configure -linemapfg red -linemapbg blue
     list [.t cget -linemapfg] [.t cget -linemapbg] \
-        [.t.l cget -fg] [.t.l cget -bg] [.t cget -fg] [.t cget -bg] eq \
-        [.t._t cget -bg]
+        [.t.l cget -fg] [.t.l cget -bg] \
+        [expr {[.t cget -fg] eq [.t._t cget -fg]}] \
+        [expr {[.t cget -bg] eq [.t._t cget -bg]}]
 } -cleanup {
     cleanCtext .t
-} -match glob -result {red blue red blue * * eq *}
+} -result {red blue red blue 1 1}
 
 test ctext-2.7 {configure: bad color} -setup {
     ctext .t
