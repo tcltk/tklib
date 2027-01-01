@@ -492,17 +492,16 @@ test controlwidget-3.8 {slider: configure -variable after creation} -constraints
     unset ::cwvar ::cwvar2
 } -result 0.5
 
-test controlwidget-3.9 {slider: read-only options} -body {
-    controlwidget::slider .s -number 2
-    set res {}
-    foreach opt {-number -sliderthickness -sliderwidth -troughwidth} {
-	lappend res [catch {.s configure $opt 5} msg] $msg
-    }
-    set res
-} -cleanup {
-    cleanupWidgets
-    unset res opt msg
-} -result {1 {option -number can only be set at instance creation} 1 {option -sliderthickness can only be set at instance creation} 1 {option -sliderwidth can only be set at instance creation} 1 {option -troughwidth can only be set at instance creation}}
+foreach opt {-number -sliderthickness -sliderwidth -troughwidth} {
+    test controlwidget-3.9.$opt "slider: read-only option $opt" -body {
+	controlwidget::slider .s -number 2
+	.s configure $opt 5
+    } -cleanup {
+	cleanupWidgets
+    } -returnCodes error \
+	-result "option $opt can only be set at instance creation"
+}
+unset opt
 
 test controlwidget-3.10 {slider: -number must be an integer} -body {
     controlwidget::slider .s -number x
