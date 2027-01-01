@@ -3005,11 +3005,12 @@ test Plotchart-123.1 {missing values: gap in the line of an XY plot} -setup {
 	$p plot series1 $x $y
     }
     set lines [items data_series1]
-    list [llength $lines] [R [.c coords [lindex $lines 0]] 1] \
-	[R [concat [pix $p 25 60] [pix $p 78 11]] 1]
+    list [llength $lines] \
+	[expr {[R [.c coords [lindex $lines 0]] 1]
+	       eq [R [concat [pix $p 25 60] [pix $p 78 11]] 1]}]
 } -cleanup {
     cleanupPlot
-} -match glob -result {1 * *}
+} -result {1 1}
 
 test Plotchart-123.2 {missing values: line resumes after the gap} -setup {
     mkCanvas
