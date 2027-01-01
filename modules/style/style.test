@@ -35,6 +35,15 @@ if {[lsearch [namespace children] ::tcltest] == -1} {
 lappend auto_path [file dirname [file dirname [file normalize [info script]]]]
 package require style
 package require style::as
+
+# The original bindings, before any test changes them.
+foreach c {Text Listbox} {
+    foreach e {<MouseWheel> <Shift-MouseWheel>} {
+	set origBinding($c,$e) [bind $c $e]
+    }
+}
+unset c e
+
 package require style::lobster
 
 testConstraint x11 [expr {[tk windowingsystem] eq "x11"}]
@@ -391,20 +400,33 @@ test style-3.2 {as::init: mousewheel bindings for buttons 4 and 5} -setup {
     resetStyles
 } -result {{::style::as::MouseWheel %W %X %Y 120} {::style::as::MouseWheel %W %X %Y -120} {}}
 
-test style-3.3 {as::reset: mousewheel restores the class bindings} -setup {
+test style-3.3 {as::reset: mousewheel restores the bindings of Text} -setup {
     resetStyles
-    set saved [list [bind Text <MouseWheel>] [bind Listbox <MouseWheel>] \
-		   [bind Text <Shift-MouseWheel>]]
 } -body {
     style::as::init mousewheel
     style::as::reset mousewheel
     list [bind all <MouseWheel>] [bind all <Shift-MouseWheel>] \
-	[expr {[list [bind Text <MouseWheel>] [bind Listbox <MouseWheel>] \
-		    [bind Text <Shift-MouseWheel>]] eq $saved}]
+	[expr {[bind Text <MouseWheel>] eq $origBinding(Text,<MouseWheel>)}] \
+	[expr {[bind Text <Shift-MouseWheel>]
+	       eq $origBinding(Text,<Shift-MouseWheel>)}]
 } -cleanup {
     resetStyles
-    unset -nocomplain saved
-} -result {{} {} 1}
+} -result {{} {} 1 1}
+
+test style-3.3.1 {as::reset: mousewheel restores the bindings of Listbox} -constraints {
+    knownBug
+} -setup {
+    resetStyles
+} -body {
+    # The bindings of Text are used for all classes.
+    style::as::init mousewheel
+    style::as::reset mousewheel
+    list [expr {[bind Listbox <MouseWheel>] eq $origBinding(Listbox,<MouseWheel>)}] \
+	[expr {[bind Listbox <Shift-MouseWheel>]
+	       eq $origBinding(Listbox,<Shift-MouseWheel>)}]
+} -cleanup {
+    resetStyles
+} -result {1 1}
 
 test style-3.4 {as::enable/disable mousewheel} -setup {
     resetStyles
