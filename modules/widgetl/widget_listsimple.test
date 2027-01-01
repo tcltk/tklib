@@ -142,18 +142,17 @@ test widget_listsimple-1.7 {creation: initial state of buttons} -body {
     cleanupLs
 } -result {disabled disabled}
 
-test widget_listsimple-1.8 {construction-time only options} -setup {
-    mk
-} -body {
-    set res {}
-    foreach o {-values -validate} {
-        lappend res [catch {.ls configure $o 1} msg] $msg
-    }
-    set res
-} -cleanup {
-    cleanupLs
-    unset -nocomplain res o msg
-} -result {1 {option -values can only be set at instance creation} 1 {option -validate can only be set at instance creation}}
+foreach o {-values -validate} {
+    test widget_listsimple-1.8.$o "construction-time only option $o" -setup {
+        mk
+    } -body {
+        .ls configure $o 1
+    } -cleanup {
+        cleanupLs
+    } -returnCodes error \
+        -result "option $o can only be set at instance creation"
+}
+unset o
 
 test widget_listsimple-1.9 {configure: list all options} -setup {
     mk

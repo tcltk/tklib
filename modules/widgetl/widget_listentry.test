@@ -166,18 +166,17 @@ test widget_listentry-1.7 {creation: initial state of buttons} -body {
     cleanupLe
 } -result {disabled disabled}
 
-test widget_listentry-1.8 {construction-time only options} -setup {
-    mk
-} -body {
-    set res {}
-    foreach o {-ordered -allow-duplicates -values -validate -transform -browse} {
-        lappend res [catch {.le configure $o 1} msg] $msg
-    }
-    set res
-} -cleanup {
-    cleanupLe
-    unset -nocomplain res o msg
-} -result {1 {option -ordered can only be set at instance creation} 1 {option -allow-duplicates can only be set at instance creation} 1 {option -values can only be set at instance creation} 1 {option -validate can only be set at instance creation} 1 {option -transform can only be set at instance creation} 1 {option -browse can only be set at instance creation}}
+foreach o {-ordered -allow-duplicates -values -validate -transform -browse} {
+    test widget_listentry-1.8.$o "construction-time only option $o" -setup {
+        mk
+    } -body {
+        .le configure $o 1
+    } -cleanup {
+        cleanupLe
+    } -returnCodes error \
+        -result "option $o can only be set at instance creation"
+}
+unset o
 
 test widget_listentry-1.9 {configure: list all options} -setup {
     mk
