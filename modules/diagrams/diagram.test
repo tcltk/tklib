@@ -269,7 +269,14 @@ test diagram-3.1 {new element} -setup {
 } -cleanup {
     cleanupDiagram
     unset Calls r e
-} -result {{} {element 1} red line red {center west east tip} {point {105.00 105.00}} {point {100.00 100.00}} {element 1}}
+} -result [list \
+    {} \
+    {element 1} \
+    red line red \
+    {center west east tip} \
+    {point {105.00 105.00}} \
+    {point {100.00 100.00}} \
+    {element 1}]
 
 test diagram-3.2 {new element: required attribute defaults} -setup {
     mkDiagram
@@ -591,7 +598,16 @@ test diagram-5.3 {box: corner name abbreviations} -setup {
     R [::dia draw {list [$e n] [$e ne] [$e e] [$e se] [$e s] [$e sw] [$e w] [$e nw] [$e c]}]
 } -cleanup {
     cleanupDiagram
-} -result {{point {200.00 175.00}} {point {250.00 175.00}} {point {250.00 200.00}} {point {250.00 225.00}} {point {200.00 225.00}} {point {150.00 225.00}} {point {150.00 200.00}} {point {150.00 175.00}} {point {200.00 200.00}}}
+} -result [list \
+    {point {200.00 175.00}} \
+    {point {250.00 175.00}} \
+    {point {250.00 200.00}} \
+    {point {250.00 225.00}} \
+    {point {200.00 225.00}} \
+    {point {150.00 225.00}} \
+    {point {150.00 200.00}} \
+    {point {150.00 175.00}} \
+    {point {200.00 200.00}}]
 
 test diagram-5.4 {box: canvas item and appearance attributes} -setup {
     mkDiagram
@@ -703,7 +719,13 @@ test diagram-6.1 {circle: default radius} -setup {
 	    [.c type [lastItem]] [::dia draw {[last] names}]
 } -cleanup {
     cleanupDiagram
-} -result [list [cm 1] [list point [list [cm 1] 0.00]] oval {north east south west center radius width height northeast southeast southwest northwest}]
+} -result [list \
+    [cm 1] \
+    [list point [list [cm 1] 0.00]] \
+    oval \
+    [list \
+	north east south west center radius width height \
+	northeast southeast southwest northwest]]
 
 test diagram-6.2 {circle: radius, rad, diameter, diam} -setup {
     mkDiagram
@@ -775,7 +797,14 @@ test diagram-6.6 {diamond: width, height and aspect} -setup {
 } -cleanup {
     cleanupDiagram
     unset r a
-} -result [list [list [cm 2] [cm 1]] {80.00 40.00} {20.00 10.00} {80.00 10.00} {30.00 10.00} {60.00 20.00} {80.00 10.00}]
+} -result [list \
+    [list [cm 2] [cm 1]] \
+    {80.00 40.00} \
+    {20.00 10.00} \
+    {80.00 10.00} \
+    {30.00 10.00} \
+    {60.00 20.00} \
+    {80.00 10.00}]
 
 test diagram-6.7 {diamond: alias <> and corners} -setup {
     mkDiagram
@@ -864,7 +893,15 @@ test diagram-7.1 {line: from, then, to and corners} -setup {
 	    [.c type [lastItem]] [R [.c coords [lastItem]]]
 } -cleanup {
     cleanupDiagram
-} -result {{start end center 1 2 3 4} {{point {0.00 0.00}} {point {20.00 10.00}} {point {10.00 5.00}} {point {10.00 10.00}}} line {0.00 0.00 10.00 0.00 10.00 10.00 20.00 10.00}}
+} -result [list \
+    {start end center 1 2 3 4} \
+    [list \
+	{point {0.00 0.00}} \
+	{point {20.00 10.00}} \
+	{point {10.00 5.00}} \
+	{point {10.00 10.00}}] \
+    line \
+    {0.00 0.00 10.00 0.00 10.00 10.00 20.00 10.00}]
 
 test diagram-7.2 {line: default length is movelength in the current direction} -setup {
     mkDiagram
@@ -1105,7 +1142,12 @@ test diagram-7.24 {arc: corners} -setup {
     list [::dia draw {[last] names}] [R [::dia draw {[last] radius}]] [.c type [lastItem]]
 } -cleanup {
     cleanupDiagram
-} -result [list {north east south west center radius width height northeast southeast southwest northwest start end} [cm 1] arc]
+} -result [list \
+    [list \
+	north east south west center radius width height \
+	northeast southeast southwest northwest start end] \
+    [cm 1] \
+    arc]
 
 test diagram-7.25 {arc: from, to, radius} -setup {
     mkDiagram
@@ -1174,7 +1216,11 @@ test diagram-8.1 {elements are placed east of each other} -setup {
     R [::dia draw {list [[1st box] east] [[1st circle] west] [[1st circle] east] [[2nd box] west]}]
 } -cleanup {
     cleanupDiagram
-} -result [list [list point [list [cm 2] 0.00]] [list point [list [cm 2] 0.00]] [list point [list [cm 4] 0.00]] [list point [list [cm 4] 0.00]]]
+} -result [list \
+    [list point [list [cm 2] 0.00]] \
+    [list point [list [cm 2] 0.00]] \
+    [list point [list [cm 4] 0.00]] \
+    [list point [list [cm 4] 0.00]]]
 
 test diagram-8.2 {west: placement to the west} -setup {
     mkDiagram
@@ -1458,18 +1504,23 @@ test diagram-10.7 {point by distance direction} -setup {
     cleanupDiagram
 } -result {{point {20.00 20.00}} {point {0.00 20.00}}}
 
-test diagram-10.8 {interpolation: between} -setup {
-    mkDiagram
-} -body {
-    set r {}
-    foreach n {0 1 0.5 0.25 2 -1} {
-	lappend r [R [::dia draw "$n between \[0 0\] \[10 20\]"]]
-    }
-    set r
-} -cleanup {
-    cleanupDiagram
-    unset r n
-} -result {{point {0.00 0.00}} {point {10.00 20.00}} {point {5.00 10.00}} {point {2.50 5.00}} {point {20.00 40.00}} {point {-10.00 -20.00}}}
+foreach {n expected} {
+    0    {point {0.00 0.00}}
+    1    {point {10.00 20.00}}
+    0.5  {point {5.00 10.00}}
+    0.25 {point {2.50 5.00}}
+    2    {point {20.00 40.00}}
+    -1   {point {-10.00 -20.00}}
+} {
+    test diagram-10.8.$n "interpolation: $n between" -setup {
+	mkDiagram
+    } -body {
+	R [::dia draw "$n between \[0 0\] \[10 20\]"]
+    } -cleanup {
+	cleanupDiagram
+    } -result $expected
+}
+unset n expected
 
 test diagram-10.9 {intersect} -setup {
     mkDiagram
@@ -1620,7 +1671,13 @@ test diagram-11.8 {history: with corner} -setup {
 	    [::dia draw {1st last circle center}] [::dia draw {last circle radius}]]
 } -cleanup {
     cleanupDiagram
-} -result [R [list {point {0 0}} {point {100 0}} [list point [list $CM 0]] [list point [list -$CM 0]] {point {100 0}} $CM]]
+} -result [R [list \
+    {point {0 0}} \
+    {point {100 0}} \
+    [list point [list $CM 0]] \
+    [list point [list -$CM 0]] \
+    {point {100 0}} \
+    $CM]]
 
 test diagram-11.9 {history: too many arguments} -setup {
     mkDiagram
@@ -1643,19 +1700,28 @@ test diagram-11.10 {history: nth with corner} -setup {
 # -------------------------------------------------------------------------
 # Variables
 
-test diagram-12.1 {variable defaults} -setup {
-    mkDiagram
-} -body {
-    set r {}
-    foreach v {anchor arrowhead clockwise diamondaspect drumaspect fillcolor
-	       justify linecolor linewidth slant textcolor} {
-	lappend r $v [::dia draw [list set $v]]
-    }
-    set r
-} -cleanup {
-    cleanupDiagram
-    unset r v
-} -result {anchor center arrowhead none clockwise 0 diamondaspect 2 drumaspect 0.35 fillcolor {} justify left linecolor black linewidth 1 slant 90 textcolor black}
+foreach {v expected} {
+    anchor        center
+    arrowhead     none
+    clockwise     0
+    diamondaspect 2
+    drumaspect    0.35
+    fillcolor     {}
+    justify       left
+    linecolor     black
+    linewidth     1
+    slant         90
+    textcolor     black
+} {
+    test diagram-12.1.$v "variable default: $v" -setup {
+	mkDiagram
+    } -body {
+	::dia draw [list set $v]
+    } -cleanup {
+	cleanupDiagram
+    } -result $expected
+}
+unset v expected
 
 test diagram-12.2 {variable defaults: distances} -setup {
     mkDiagram
