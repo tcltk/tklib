@@ -349,7 +349,8 @@ test history-4.10 {add: entry without history} -setup {
     ::history::add .e foo
 } -cleanup {
     cleanEntry
-} -returnCodes error -match glob -result *
+} -returnCodes error -match glob \
+    -result {can't read "history(.e,*)": no such element in array}
 
 test history-4.11 {add: history is limited to the length} -constraints {
     knownBug
