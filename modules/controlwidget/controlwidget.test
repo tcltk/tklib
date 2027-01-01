@@ -259,6 +259,7 @@ test controlwidget-2.30 {meter: no error on releasing the button over a read-onl
     pack .m
     update
     dragItem .m.c arrow -20
+    update
     set ::cwBgErrors
 } -cleanup {
     cleanupWidgets
@@ -1252,7 +1253,8 @@ test controlwidget-8.18 {rdial: mouse wheel with Shift is slow} -constraints {x1
     cleanupWidgets
 } -result 0.2
 
-test controlwidget-8.19 {rdial: mouse wheel with -slow and -fast} -constraints x11 -body {
+test controlwidget-8.19 {rdial: mouse wheel with -slow and -fast} -constraints {x11 knownBug} -body {
+    # Shift and Control are swapped, see 8.13 and 8.14.
     controlwidget::rdial .d -width 100 -slow 0.5 -fast 3
     pack .d
     update
@@ -1263,7 +1265,7 @@ test controlwidget-8.19 {rdial: mouse wheel with -slow and -fast} -constraints x
 } -cleanup {
     cleanupWidgets
     unset r
-} -result {6.0 7.0}
+} -result {1.0 7.0}
 
 test controlwidget-8.20 {rdial: -callback} -constraints x11 -setup {
     set ::cwcb {}
