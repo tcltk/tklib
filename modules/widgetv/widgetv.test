@@ -510,9 +510,12 @@ test widgetv-4.9 {combobox: focus events revalidate} -setup {
     update
     widget::validator attach .c red nonEmpty
 } -body {
+    # Clear the state, so that only the focus events can set it again.
+    .c state !invalid
     focus -force .c
     update
     set res [isInvalid .c]
+    .c state !invalid
     focus -force .e
     update
     lappend res [isInvalid .c]
