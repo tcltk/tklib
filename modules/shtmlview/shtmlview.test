@@ -144,10 +144,30 @@ proc hasText {str} {
     expr {[string first $str [viewText]] >= 0}
 }
 
+# Wait (at most about a second) until a window has the focus, without
+# setting the focus.
+proc waitFocused {w} {
+    for {set i 0} {$i < 100 && [focus] ne $w} {incr i} {
+	after 10
+	update
+    }
+}
+
+# Give the focus to a window and wait until it has it and keeps it after
+# the pending events were processed.
+proc setFocus {w} {
+    for {set i 0} {$i < 100} {incr i} {
+	focus -force $w
+	update
+	after 10
+	update
+	if {[focus] eq $w} break
+    }
+}
+
 proc key {event} {
     set t [.h getTextWidget]
-    focus -force $t
-    update
+    setFocus $t
     event generate $t $event
     update
 }
@@ -1281,6 +1301,7 @@ test shtmlview-9.9 {s starts a forward search, n moves to the next match} -setup
     set t [.h getTextWidget]
     $t mark set insert 1.0
     key <Key-s>
+    waitFocused .h.toolbar.command
     set r [list [focus] [.h.toolbar.cmdlbl cget -text]]
     .h.toolbar.command delete 0 end
     .h.toolbar.command insert 0 needle
@@ -1302,6 +1323,7 @@ test shtmlview-9.10 {r starts a backward search} -setup {
     set t [.h getTextWidget]
     $t mark set insert end
     key <Key-r>
+    waitFocused .h.toolbar.command
     set r [list [focus] [.h.toolbar.cmdlbl cget -text]]
     .h.toolbar.command delete 0 end
     .h.toolbar.command insert 0 needle
