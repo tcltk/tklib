@@ -176,7 +176,7 @@ test canvas::track::lines-3.6 {start: bad point} -setup {
 } -cleanup {
     T destroy
     destroy .c
-} -returnCodes error -match glob -result *
+} -returnCodes error -match glob -result {*screen distance*"a"}
 
 # -------------------------------------------------------------------------
 

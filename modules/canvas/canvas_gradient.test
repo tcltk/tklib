@@ -79,7 +79,7 @@ test canvas::gradient-1.2 {result is empty} -setup mkCanvas -body {
 
 test canvas::gradient-1.3 {option without value} -setup mkCanvas -body {
     ::canvas::gradient .c -direction
-} -cleanup {destroy .c} -returnCodes error -match glob -result *
+} -cleanup {destroy .c} -returnCodes error -result {missing value to go with key}
 
 test canvas::gradient-1.4 {invalid direction} -setup mkCanvas -body {
     ::canvas::gradient .c -direction z
@@ -95,7 +95,7 @@ test canvas::gradient-1.6 {invalid color2} -setup mkCanvas -body {
 
 test canvas::gradient-1.7 {bad canvas} -body {
     ::canvas::gradient .nosuchcanvas
-} -returnCodes error -match glob -result *
+} -returnCodes error -result {invalid command name ".nosuchcanvas"}
 
 # -------------------------------------------------------------------------
 

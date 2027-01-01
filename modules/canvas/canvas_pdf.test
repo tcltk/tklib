@@ -133,7 +133,7 @@ test canvas::pdf-1.6 {canvas is not modified} -constraints {pdfReadBack pdfText}
 
 test canvas::pdf-1.7 {not a canvas} -constraints pdf4tcl -body {
     ::canvas::pdf .nosuchwindow
-} -returnCodes error -match glob -result *
+} -returnCodes error -result {invalid command name ".nosuchwindow"}
 
 # -------------------------------------------------------------------------
 

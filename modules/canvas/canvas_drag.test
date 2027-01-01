@@ -142,7 +142,7 @@ test canvas::drag-2.8 {-event: too many parts} -setup mkCanvas -body {
 
 test canvas::drag-2.9 {-event: bad modifier} -setup mkCanvas -body {
     ::canvas::drag on .c h cb -event Foo-1
-} -cleanup cleanCanvas -returnCodes error -match glob -result *
+} -cleanup cleanCanvas -returnCodes error -result {bad event type or keysym "Foo"}
 
 test canvas::drag-2.10 {option errors install no bindings} -setup mkCanvas -body {
     catch {::canvas::drag on .c h cb -foo 1}

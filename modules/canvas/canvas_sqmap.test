@@ -214,17 +214,18 @@ test canvas::sqmap-3.3 {-grid-cell-command: one item per visible cell} -setup {
 test canvas::sqmap-3.4 {-grid-cell-command: called with cell id and result command} -constraints {
     knownBug
 } -setup {
-    proc cb2 {args} {lappend ::log [llength $args]}
-    mkMap
+    # mkMap resets ::log, and the command is only called for new cells.
+    set counts {}
+    proc cb2 {args} {lappend ::counts [llength $args]}
 } -body {
     # Documented: two additional arguments.  The code passes three,
     # "get cellid result".
-    .m configure -grid-cell-command cb2
-    settle
-    lsort -unique $::log
+    mkMap -grid-cell-command cb2
+    lsort -unique $::counts
 } -cleanup {
     cleanMap
     rename cb2 {}
+    unset counts
 } -result 2
 
 test canvas::sqmap-3.5 {-grid-cell-command: unset leaves cell empty} -setup {
