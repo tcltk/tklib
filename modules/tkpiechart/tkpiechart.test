@@ -51,6 +51,11 @@ canvas .probe
 testConstraint pieWorks [expr {![catch {stooop::delete [stooop::new pie .probe 0 0]}]}]
 destroy .probe
 
+# Known bugs with Tcl 9 only.
+testConstraint tcl8OrKnownBug [expr {
+    ![package vsatisfies [package provide Tcl] 9.0-] || [testConstraint knownBug]
+}]
+
 proc mkcanvas {} {
     canvas .c -width 400 -height 400 -highlightthickness 0 -borderwidth 0
     pack .c
@@ -94,7 +99,7 @@ proc bboxWidth {tag} {
 # -------------------------------------------------------------------------
 # Creation with Tcl 9
 
-test tkpiechart-1.1 {pie can be created} -constraints knownBug -setup {
+test tkpiechart-1.1 {pie can be created} -constraints tcl8OrKnownBug -setup {
     mkcanvas
 } -body {
     # Fails with Tcl 9: can't read "switched::(N,complete)".
@@ -105,7 +110,7 @@ test tkpiechart-1.1 {pie can be created} -constraints knownBug -setup {
     unset -nocomplain p
 } -result {}
 
-test tkpiechart-1.2 {canvasLabel can be created} -constraints knownBug -setup {
+test tkpiechart-1.2 {canvasLabel can be created} -constraints tcl8OrKnownBug -setup {
     mkcanvas
 } -body {
     # Fails with Tcl 9: can't read "switched::(N,-padding)".
@@ -116,7 +121,7 @@ test tkpiechart-1.2 {canvasLabel can be created} -constraints knownBug -setup {
     unset -nocomplain l
 } -result {}
 
-test tkpiechart-1.3 {labelers can be created} -constraints knownBug -setup {
+test tkpiechart-1.3 {labelers can be created} -constraints tcl8OrKnownBug -setup {
     mkcanvas
 } -body {
     # Fails with Tcl 9: can't read "pieLabeler::(default,font)".
