@@ -204,7 +204,10 @@ test crosshair-1.12 {crosshair: independent crosshairs in two canvases} -setup {
     list [hairs .c] [hairs .d] [.d itemcget [lindex [.d find all] 0] -fill]
 } -cleanup {
     destroy .c .d
-} -result {{{0 60 46 60} {50 0 50 56} {50 64 50 200} {54 60 300 60}} {{0 80 66 80} {70 0 70 76} {70 84 70 200} {74 80 300 80}} blue}
+} -result [list \
+    {{0 60 46 60} {50 0 50 56} {50 64 50 200} {54 60 300 60}} \
+    {{0 80 66 80} {70 0 70 76} {70 84 70 200} {74 80 300 80}} \
+    blue]
 
 # -------------------------------------------------------------------------
 # crosshair::off
@@ -639,7 +642,10 @@ test crosshair-5.9 {bbox_add: two disjoint boxes} -setup {
 } -cleanup {
     destroy .c
     unset -nocomplain res
-} -result {{{10 60 46 60} {50 10 50 56} {50 64 50 100} {54 60 100 60}} {} {{150 100 196 100} {200 104 200 150} {200 50 200 96} {204 100 250 100}}}
+} -result [list \
+    {{10 60 46 60} {50 10 50 56} {50 64 50 100} {54 60 100 60}} \
+    {} \
+    {{150 100 196 100} {200 104 200 150} {200 50 200 96} {204 100 250 100}}]
 
 test crosshair-5.10 {bbox_add: corners can be given in any order} -setup {
     mkcanvas
