@@ -1189,7 +1189,10 @@ proc notebookMenubar {} {
     .t.nb add .t.nb.tab1
     .t.nb add .t.nb.tab2
     $::mb install .t {
-	$::mb menu.configure -command {wrap CB size CB}
+	$::mb menu.configure -command {
+	    wrap CB
+	    size CB
+	}
 	$::mb notebook.addTabStore .t.nb.tab1
 	$::mb notebook.addTabStore .t.nb.tab2
     }
@@ -1224,8 +1227,7 @@ test menubar-11.2 {notebook: values are saved and restored per tab} -body {
     unset v wrap r
 } -result {0 1 0}
 
-test menubar-11.5 {notebook: tab scope radiobuttons} -constraints knownBug -body {
-    # The radiobutton entries of a tab scope group get no variable.
+test menubar-11.5 {notebook: tab scope radiobuttons} -body {
     notebookMenubar
     set v [submenu $m View]
     $v invoke Large
