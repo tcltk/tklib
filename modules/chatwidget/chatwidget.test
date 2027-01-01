@@ -545,7 +545,10 @@ test chatwidget-4.7 {message: tags of the parts} -setup {
 } -cleanup {
     rmchat
     unset -nocomplain c
-} -result {{BOOKMARK MINE NICK-bob STAMP TYPE-normal} {BOOKMARK MINE NICK NICK-bob TYPE-normal} {MINE MSG NICK-bob TYPE-normal}}
+} -result [list \
+    {BOOKMARK MINE NICK-bob STAMP TYPE-normal} \
+    {BOOKMARK MINE NICK NICK-bob TYPE-normal} \
+    {MINE MSG NICK-bob TYPE-normal}]
 
 test chatwidget-4.8 {message: action tags} -setup {
     mkchat
