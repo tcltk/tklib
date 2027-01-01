@@ -182,7 +182,9 @@ test tkpiechart-2.6 {pie: configure lists all options} -constraints pieWorks -se
     stooop::delete $p
     destroy .c
     unset -nocomplain p
-} -result {-autoupdate -background -colors -height -labeler -selectable -thickness -title -titlefont -titleoffset -width}
+} -result [list \
+    -autoupdate -background -colors -height -labeler -selectable -thickness \
+    -title -titlefont -titleoffset -width]
 
 test tkpiechart-2.7 {pie: default option values} -constraints pieWorks -setup {
     mkcanvas
@@ -222,24 +224,31 @@ test tkpiechart-2.9 {pie: unknown option in cget} -constraints pieWorks -setup {
     unset -nocomplain p
 } -returnCodes error -result {::pie: unknown option "-foo"}
 
-test tkpiechart-2.10 {pie: options that cannot be set dynamically} -constraints {
-    pieWorks
-} -setup {
-    mkcanvas
-    set p [stooop::new pie .c 10 10]
-} -body {
-    set res {}
-    foreach {option value} {-background red -colors {red} -labeler 1
-	-selectable 1 -title x -titlefont {Helvetica 10} -titleoffset 3
-	-thickness 5} {
-	lappend res [catch {switched::configure $p $option $value} msg] $msg
-    }
-    set res
-} -cleanup {
-    stooop::delete $p
-    destroy .c
-    unset -nocomplain p res option value msg
-} -result {1 {option -background cannot be set dynamically} 1 {option -colors cannot be set dynamically} 1 {option -labeler cannot be set dynamically} 1 {option -selectable cannot be set dynamically} 1 {option -title cannot be set dynamically} 1 {option -titlefont cannot be set dynamically} 1 {option -titleoffset cannot be set dynamically} 1 {option -thickness cannot be set dynamically}}
+foreach {option value} {
+    -background  red
+    -colors      {red}
+    -labeler     1
+    -selectable  1
+    -title       x
+    -titlefont   {Helvetica 10}
+    -titleoffset 3
+    -thickness   5
+} {
+    test tkpiechart-2.10.$option "pie: $option cannot be set dynamically" \
+	-constraints {
+	pieWorks
+    } -setup {
+	mkcanvas
+	set p [stooop::new pie .c 10 10]
+    } -body {
+	switched::configure $p $option $value
+    } -cleanup {
+	stooop::delete $p
+	destroy .c
+	unset -nocomplain p
+    } -returnCodes error -result "option $option cannot be set dynamically"
+}
+unset option value
 
 test tkpiechart-2.11 {pie: -width and -height include the labels} -constraints {
     pieWorks
@@ -913,7 +922,12 @@ test tkpiechart-6.1 {canvasLabel: options and documented defaults} -constraints 
     stooop::delete $l
     destroy .c
     unset -nocomplain l
-} -result {{-anchor -background -bordercolor -borderwidth -bulletwidth -font -foreground -justify -minimumwidth -padding -scale -select -selectrelief -stipple -text -textbackground -width} {center {} black 1 10 black left {1 1} 0 flat {} {} {} 0}}
+} -result [list \
+    [list \
+	-anchor -background -bordercolor -borderwidth -bulletwidth -font \
+	-foreground -justify -minimumwidth -padding -scale -select \
+	-selectrelief -stipple -text -textbackground -width] \
+    {center {} black 1 10 black left {1 1} 0 flat {} {} {} 0}]
 
 test tkpiechart-6.2 {canvasLabel: items and tag} -constraints pieWorks -setup {
     mkcanvas
