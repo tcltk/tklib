@@ -542,11 +542,21 @@ test shtmlview-3.14 {browse: missing file} -setup {
     mkView
 } -body {
     .h browse [file join $TestDir nosuchfile.html]
-    list [.h url] [.h getHistory] [hasText "does not exist"] \
+    list [.h url] [hasText "does not exist"] \
 	    [string match *nosuchfile.html* [.h.toolbar.status cget -text]]
 } -cleanup {
     destroyView
-} -result {{} {{}} 1 1}
+} -result {{} 1 1}
+
+# See the comment before shtmlview-5.10.
+test shtmlview-3.14.1 {browse: missing file is not added to the history} -constraints knownBug -setup {
+    mkView
+} -body {
+    .h browse [file join $TestDir nosuchfile.html]
+    .h getHistory
+} -cleanup {
+    destroyView
+} -result {}
 
 test shtmlview-3.15 {browse: missing file keeps the current page} -setup {
     mkView
@@ -835,16 +845,16 @@ test shtmlview-5.9 {home displays the page set by -home} -constraints knownBug -
     destroyView
 } -result {1 0}
 
-test shtmlview-5.10 {getHistory: empty} -setup {
+# Bug: getHistory and getFiles use [list $topicstack {*}$stack], so the
+# whole history is returned as a single element.
+test shtmlview-5.10 {getHistory: empty} -constraints knownBug -setup {
     mkView
 } -body {
     .h getHistory
 } -cleanup {
     destroyView
-} -result {{}}
+} -result {}
 
-# Bug: getHistory and getFiles use [list $topicstack {*}$stack], so the
-# whole history is returned as a single element.
 test shtmlview-5.11 {getHistory returns the visited files and anchors} -constraints knownBug -setup {
     mkView
 } -body {
