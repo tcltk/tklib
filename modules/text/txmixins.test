@@ -218,7 +218,14 @@ test txmixins-1.10 {txlipsum: wrong # args} -body {
 # -------------------------------------------------------------------------
 # txautorep
 
-test txmixins-2.1 {txautorep: creation} -constraints knownBug -body {
+# Known bug with Tk 8.6 only.
+testConstraint tk9OrKnownBug [expr {
+    [package vsatisfies [package provide Tk] 9.0-] || [testConstraint knownBug]
+}]
+
+test txmixins-2.1 {txautorep: creation} -constraints {
+    tk9OrKnownBug
+} -body {
     # Tk 8.6 rejects the binding <KeyRelease-)>: 'bad event type or
     # keysym ")"'.
     dgw::txautorep [text .t]
@@ -893,6 +900,8 @@ test txmixins-8.4 {txpopup: -redokey and -popupkey options} -constraints knownBu
 test txmixins-8.5 {txpopup: Control-y redoes} -setup {
     dgw::txpopup [text .t -undo true]
     show .t
+    # Control-y also pastes the clipboard.
+    clipboard clear
 } -body {
     .t insert end "abc"
     .t edit separator
