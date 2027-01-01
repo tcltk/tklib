@@ -178,19 +178,27 @@ test canvas::edit::points-2.10 {readonly options} -setup mkCanvas -body {
 } -cleanup {
     cleanup E
     unset -nocomplain r o m
-} -constraints knownBug -result {1 {option -tag can only be set at instance creation} 1 {option -data-cmd can only be set at instance creation} 1 {option -add-remove-point can only be set at instance creation} 1 {option -drag-point can only be set at instance creation}}
+} -constraints knownBug -result [list \
+    1 \
+    {option -tag can only be set at instance creation} \
+    1 \
+    {option -data-cmd can only be set at instance creation} \
+    1 \
+    {option -add-remove-point can only be set at instance creation} \
+    1 \
+    {option -drag-point can only be set at instance creation}]
 
-test canvas::edit::points-2.11 {readonly options (all but -data-cmd)} -setup mkCanvas -body {
-    ::canvas::edit points E .c
-    set r {}
-    foreach o {-tag -add-remove-point -drag-point} {
-	lappend r [catch {E configure $o x} m] $m
-    }
-    set r
-} -cleanup {
-    cleanup E
-    unset -nocomplain r o m
-} -result {1 {option -tag can only be set at instance creation} 1 {option -add-remove-point can only be set at instance creation} 1 {option -drag-point can only be set at instance creation}}
+foreach o {-tag -add-remove-point -drag-point} {
+    test canvas::edit::points-2.11.$o "readonly option $o" \
+	-setup mkCanvas -body {
+	::canvas::edit points E .c
+	E configure $o x
+    } -cleanup {
+	cleanup E
+    } -returnCodes error \
+	-result "option $o can only be set at instance creation"
+}
+unset o
 
 # -------------------------------------------------------------------------
 # enable, disable, active
@@ -534,7 +542,13 @@ test canvas::edit::points-6.1 {drag moves the point, data callbacks} -setup mkCa
     set ::log {}
     drag 3 0 100 50 110 55 130 70
     list [points] $::log
-} -cleanup {cleanup E} -result {{{130.0 70.0}} {{move start ::E P1} {move delta ::E P1 110 55 10 5} {move delta ::E P1 130 70 30 20} {move done ::E P1}}}
+} -cleanup {cleanup E} -result [list \
+    {{130.0 70.0}} \
+    [list \
+	{move start ::E P1} \
+	{move delta ::E P1 110 55 10 5} \
+	{move delta ::E P1 130 70 30 20} \
+	{move done ::E P1}]]
 
 test canvas::edit::points-6.2 {drag vetoed by move done is rolled back} -setup mkCanvas -body {
     ::canvas::edit points E .c -data-cmd data

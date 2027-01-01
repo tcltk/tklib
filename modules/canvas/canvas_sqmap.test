@@ -297,7 +297,15 @@ test canvas::sqmap-3.12 {changing the cell size reloads} -setup {
     .m configure -grid-cell-width 100 -grid-cell-height 100
     settle
     list [lsort -dictionary $::log] [tiles]
-} -cleanup cleanMap -result {{{0 0} {0 1} {0 2} {1 0} {1 1} {1 2}} {{0.0 0.0 sqTile1} {0.0 100.0 sqTile1} {100.0 0.0 sqTile1} {100.0 100.0 sqTile1} {200.0 0.0 sqTile1} {200.0 100.0 sqTile1}}}
+} -cleanup cleanMap -result [list \
+    {{0 0} {0 1} {0 2} {1 0} {1 1} {1 2}} \
+    [list \
+	{0.0 0.0 sqTile1} \
+	{0.0 100.0 sqTile1} \
+	{100.0 0.0 sqTile1} \
+	{100.0 100.0 sqTile1} \
+	{200.0 0.0 sqTile1} \
+	{200.0 100.0 sqTile1}]]
 
 # -------------------------------------------------------------------------
 # image set / unset

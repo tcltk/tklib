@@ -203,7 +203,9 @@ test canvas::drag-3.7 {on: -event with a button} -setup mkCanvas -body {
     drag 3 0 30 30 40 40
     drag 1 0 30 30 40 40
     list $r $::log
-} -cleanup cleanCanvas -result {{<B1-Motion> <Button-1> <ButtonRelease-1>} {{start 1} {move {cd 1 0} 10.0 10.0} {done {cd 1 1}}}}
+} -cleanup cleanCanvas -result [list \
+    {<B1-Motion> <Button-1> <ButtonRelease-1>} \
+    {{start 1} {move {cd 1 0} 10.0 10.0} {done {cd 1 1}}}]
 
 test canvas::drag-3.8 {on: -event with modifier} -setup mkCanvas -body {
     ::canvas::drag on .c h cb -event Control-2
@@ -211,7 +213,9 @@ test canvas::drag-3.8 {on: -event with modifier} -setup mkCanvas -body {
     drag 2 0 30 30 40 40
     drag 2 4 30 30 40 40
     list $r $::log
-} -cleanup cleanCanvas -result {{<Control-B2-Motion> <Control-Button-2> <Control-ButtonRelease-2>} {{start 1} {move {cd 1 0} 10.0 10.0} {done {cd 1 1}}}}
+} -cleanup cleanCanvas -result [list \
+    {<Control-B2-Motion> <Control-Button-2> <Control-ButtonRelease-2>} \
+    {{start 1} {move {cd 1 0} 10.0 10.0} {done {cd 1 1}}}]
 
 test canvas::drag-3.9 {on: last -event wins} -setup mkCanvas -body {
     ::canvas::drag on .c h cb -event 1 -event 2
@@ -358,7 +362,11 @@ test canvas::drag-6.1 {group: moves the whole group} -setup mkCanvas -body {
     ::canvas::drag group .c h gcb
     drag 3 0 30 30 40 35 50 50
     list [.c coords 1] [.c coords 2] [.c coords 3] [.c coords 4]
-} -cleanup cleanCanvas -result {{30.0 30.0 70.0 70.0} {110.0 10.0 150.0 50.0} {30.0 120.0 70.0 160.0} {200.0 100.0 240.0 140.0}}
+} -cleanup cleanCanvas -result [list \
+    {30.0 30.0 70.0 70.0} \
+    {110.0 10.0 150.0 50.0} \
+    {30.0 120.0 70.0 160.0} \
+    {200.0 100.0 240.0 140.0}]
 
 test canvas::drag-6.2 {group: callbacks: start and done, no move} -setup mkCanvas -body {
     ::canvas::drag group .c h gcb

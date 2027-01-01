@@ -153,15 +153,17 @@ test canvas::edit::circle-2.6 {cget -create-cmd} -constraints {
     llength [E cget -create-cmd]
 } -cleanup {cleanup E} -result 1
 
-test canvas::edit::circle-2.7 {readonly options} -setup mkCanvas -body {
-    ::canvas::edit circle E .c
-    lmap o {-tag -add-remove-point -drag-point} {
-	list [catch {E configure $o x} m] $m
-    }
-} -cleanup {
-    cleanup E
-    unset -nocomplain m
-} -result {{1 {option -tag can only be set at instance creation}} {1 {option -add-remove-point can only be set at instance creation}} {1 {option -drag-point can only be set at instance creation}}}
+foreach o {-tag -add-remove-point -drag-point} {
+    test canvas::edit::circle-2.7.$o "readonly option $o" \
+	-setup mkCanvas -body {
+	::canvas::edit circle E .c
+	E configure $o x
+    } -cleanup {
+	cleanup E
+    } -returnCodes error \
+	-result "option $o can only be set at instance creation"
+}
+unset o
 
 test canvas::edit::circle-2.8 {destroy after canvas destruction} -setup mkCanvas -body {
     ::canvas::edit circle E .c

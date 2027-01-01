@@ -169,15 +169,17 @@ test canvas::edit::polyline-2.6 {cget -create-cmd} -constraints {
     llength [E cget -create-cmd]
 } -cleanup {cleanup E} -result 1
 
-test canvas::edit::polyline-2.7 {readonly options} -setup mkCanvas -body {
-    ::canvas::edit polyline E .c
-    lmap o {-tag -closed -convex -add-remove-point -drag-point} {
-	list [catch {E configure $o 1} m] $m
-    }
-} -cleanup {
-    cleanup E
-    unset -nocomplain m
-} -result {{1 {option -tag can only be set at instance creation}} {1 {option -closed can only be set at instance creation}} {1 {option -convex can only be set at instance creation}} {1 {option -add-remove-point can only be set at instance creation}} {1 {option -drag-point can only be set at instance creation}}}
+foreach o {-tag -closed -convex -add-remove-point -drag-point} {
+    test canvas::edit::polyline-2.7.$o "readonly option $o" \
+	-setup mkCanvas -body {
+	::canvas::edit polyline E .c
+	E configure $o 1
+    } -cleanup {
+	cleanup E
+    } -returnCodes error \
+	-result "option $o can only be set at instance creation"
+}
+unset o
 
 test canvas::edit::polyline-2.8 {-closed, -convex: not a boolean} -setup mkCanvas -body {
     list [catch {::canvas::edit polyline E .c -closed maybe} m] $m \
@@ -387,7 +389,10 @@ test canvas::edit::polyline-5.2 {closed: three points give a polygon} -setup {
 } -cleanup {
     cleanup E
     unset item
-} -result {{polygon {50.0 50.0 150.0 50.0 100.0 150.0}} {} SkyBlue2 red {{::E append 50.0 50.0} {::E append 150.0 50.0} {::E append 100.0 150.0}}}
+} -result [list \
+    {polygon {50.0 50.0 150.0 50.0 100.0 150.0}} \
+    {} SkyBlue2 red \
+    {{::E append 50.0 50.0} {::E append 150.0 50.0} {::E append 100.0 150.0}}]
 
 test canvas::edit::polyline-5.3 {closed: point not on a segment is rejected} -setup {
     mkPoly -data-cmd logcb
@@ -437,7 +442,10 @@ test canvas::edit::polyline-5.8 {closed, convex: concave drag is rolled back} -s
     set ::log {}
     drag 3 0 100 50 100 100
     list [track] [points POLYLINE] $::log
-} -cleanup {cleanup E} -result {{polygon {50.0 50.0 100.0 50.0 150.0 50.0 100.0 150.0}} {{50.0 50.0} {100.0 50.0} {100.0 150.0} {150.0 50.0}} {}}
+} -cleanup {cleanup E} -result [list \
+    {polygon {50.0 50.0 100.0 50.0 150.0 50.0 100.0 150.0}} \
+    {{50.0 50.0} {100.0 50.0} {100.0 150.0} {150.0 50.0}} \
+    {}]
 
 test canvas::edit::polyline-5.9 {closed, convex: convex drag accepted} -setup {
     mkPoly -convex 1 -data-cmd logcb
@@ -454,7 +462,10 @@ test canvas::edit::polyline-5.9 {closed, convex: convex drag accepted} -setup {
 test canvas::edit::polyline-6.1 {add: always appends} -setup mkCanvas -body {
     ::canvas::edit polyline E .c -data-cmd logcb
     list [E add 50 50] [E add 150 50] [E add 60 60] [track] $::log
-} -cleanup {cleanup E} -result {{} {} {} {line {50.0 50.0 150.0 50.0 60.0 60.0}} {{::E append 150 50} {::E append 60 60}}}
+} -cleanup {cleanup E} -result [list \
+    {} {} {} \
+    {line {50.0 50.0 150.0 50.0 60.0 60.0}} \
+    {{::E append 150 50} {::E append 60 60}}]
 
 test canvas::edit::polyline-6.7 {add: first vertex is reported too} -constraints {
     knownBug

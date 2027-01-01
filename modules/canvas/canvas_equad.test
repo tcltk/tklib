@@ -147,15 +147,17 @@ test canvas::edit::quadrilateral-2.5 {default options} -setup mkCanvas -body {
     lmap o {-tag -convex -data-cmd} {E cget $o}
 } -cleanup {cleanup E} -result {QUADRILATERAL 0 {}}
 
-test canvas::edit::quadrilateral-2.6 {readonly options} -setup mkCanvas -body {
-    ::canvas::edit quadrilateral E .c
-    lmap o {-tag -convex -create-cmd -highlight-cmd -data-cmd} {
-	list [catch {E configure $o x} m] $m
-    }
-} -cleanup {
-    cleanup E
-    unset -nocomplain m
-} -result {{1 {option -tag can only be set at instance creation}} {1 {option -convex can only be set at instance creation}} {1 {option -create-cmd can only be set at instance creation}} {1 {option -highlight-cmd can only be set at instance creation}} {1 {option -data-cmd can only be set at instance creation}}}
+foreach o {-tag -convex -create-cmd -highlight-cmd -data-cmd} {
+    test canvas::edit::quadrilateral-2.6.$o "readonly option $o" \
+	-setup mkCanvas -body {
+	::canvas::edit quadrilateral E .c
+	E configure $o x
+    } -cleanup {
+	cleanup E
+    } -returnCodes error \
+	-result "option $o can only be set at instance creation"
+}
+unset o
 
 test canvas::edit::quadrilateral-2.7 {-convex: not a boolean} -setup mkCanvas -body {
     ::canvas::edit quadrilateral E .c -convex maybe
@@ -230,7 +232,14 @@ test canvas::edit::quadrilateral-4.2 {fourth vertex completes and reports the qu
     mkQuad -data-cmd logcb
 } -body {
     list [points QUADRILATERAL] [lines] $::log
-} -cleanup {cleanup E} -result {{{50.0 50.0} {50.0 150.0} {150.0 50.0} {150.0 150.0}} {{150.0 150.0 50.0 150.0} {150.0 50.0 150.0 150.0} {50.0 150.0 50.0 50.0} {50.0 50.0 150.0 50.0}} {{::E {{50.0 50.0} {150.0 50.0} {150.0 150.0} {50.0 150.0}}}}}
+} -cleanup {cleanup E} -result [list \
+    {{50.0 50.0} {50.0 150.0} {150.0 50.0} {150.0 150.0}} \
+    [list \
+	{150.0 150.0 50.0 150.0} \
+	{150.0 50.0 150.0 150.0} \
+	{50.0 150.0 50.0 50.0} \
+	{50.0 50.0 150.0 50.0}] \
+    {{::E {{50.0 50.0} {150.0 50.0} {150.0 150.0} {50.0 150.0}}}}]
 
 test canvas::edit::quadrilateral-4.3 {at most four vertices} -setup {
     mkQuad -data-cmd logcb
@@ -261,7 +270,11 @@ test canvas::edit::quadrilateral-4.5 {default vertex markers distinguish the ver
     lmap i [.c find withtag QUADRILATERAL] {
 	list [.c type $i] [.c itemcget $i -fill] [.c itemcget $i -outline]
     }
-} -cleanup {cleanup E} -result {{oval SkyBlue2 black} {oval Green black} {rectangle SkyBlue2 black} {rectangle Green black}}
+} -cleanup {cleanup E} -result [list \
+    {oval SkyBlue2 black} \
+    {oval Green black} \
+    {rectangle SkyBlue2 black} \
+    {rectangle Green black}]
 
 test canvas::edit::quadrilateral-4.6 {default vertex marker: circle of radius 3} -constraints {
     knownBug
@@ -344,7 +357,10 @@ test canvas::edit::quadrilateral-5.1 {removing a vertex reports no quad} -setup 
     set ::log {}
     click 2 150 50
     list [points QUADRILATERAL] [lines] $::log
-} -cleanup {cleanup E} -result {{{50.0 50.0} {50.0 150.0} {150.0 150.0}} {{150.0 150.0 50.0 150.0} {50.0 150.0 50.0 50.0}} {{::E {}}}}
+} -cleanup {cleanup E} -result [list \
+    {{50.0 50.0} {50.0 150.0} {150.0 150.0}} \
+    {{150.0 150.0 50.0 150.0} {50.0 150.0 50.0 50.0}} \
+    {{::E {}}}]
 
 test canvas::edit::quadrilateral-5.2 {removing a second vertex reports nothing} -setup {
     mkQuad -data-cmd logcb
@@ -362,7 +378,13 @@ test canvas::edit::quadrilateral-5.3 {a new vertex fills the gap} -setup {
     set ::log {}
     click 1 160 40
     list [lines] $::log
-} -cleanup {cleanup E} -result {{{150.0 150.0 50.0 150.0} {160.0 40.0 150.0 150.0} {50.0 150.0 50.0 50.0} {50.0 50.0 160.0 40.0}} {{::E {{50.0 50.0} {160.0 40.0} {150.0 150.0} {50.0 150.0}}}}}
+} -cleanup {cleanup E} -result [list \
+    [list \
+	{150.0 150.0 50.0 150.0} \
+	{160.0 40.0 150.0 150.0} \
+	{50.0 150.0 50.0 50.0} \
+	{50.0 50.0 160.0 40.0}] \
+    {{::E {{50.0 50.0} {160.0 40.0} {150.0 150.0} {50.0 150.0}}}}]
 
 # -------------------------------------------------------------------------
 # Dragging
@@ -373,7 +395,13 @@ test canvas::edit::quadrilateral-6.1 {dragging a vertex} -setup {
     set ::log {}
     drag 3 0 150 150 160 160 170 180
     list [lines] $::log
-} -cleanup {cleanup E} -result {{{150.0 50.0 170.0 180.0} {170.0 180.0 50.0 150.0} {50.0 150.0 50.0 50.0} {50.0 50.0 150.0 50.0}} {{::E {{50.0 50.0} {150.0 50.0} {170.0 180.0} {50.0 150.0}}}}}
+} -cleanup {cleanup E} -result [list \
+    [list \
+	{150.0 50.0 170.0 180.0} \
+	{170.0 180.0 50.0 150.0} \
+	{50.0 150.0 50.0 50.0} \
+	{50.0 50.0 150.0 50.0}] \
+    {{::E {{50.0 50.0} {150.0 50.0} {170.0 180.0} {50.0 150.0}}}}]
 
 test canvas::edit::quadrilateral-6.2 {dragging a vertex of an incomplete quad} -setup mkCanvas -body {
     ::canvas::edit quadrilateral E .c -data-cmd logcb
@@ -439,7 +467,14 @@ test canvas::edit::quadrilateral-7.4 {-convex: drag violating convexity is rolle
     set ::log {}
     drag 3 0 150 150 100 60
     list [points QUADRILATERAL] [lines] $::log
-} -cleanup {cleanup E} -result {{{50.0 50.0} {50.0 150.0} {150.0 50.0} {150.0 150.0}} {{150.0 150.0 50.0 150.0} {150.0 50.0 150.0 150.0} {50.0 150.0 50.0 50.0} {50.0 50.0 150.0 50.0}} {}}
+} -cleanup {cleanup E} -result [list \
+    {{50.0 50.0} {50.0 150.0} {150.0 50.0} {150.0 150.0}} \
+    [list \
+	{150.0 150.0 50.0 150.0} \
+	{150.0 50.0 150.0 150.0} \
+	{50.0 150.0 50.0 50.0} \
+	{50.0 50.0 150.0 50.0}] \
+    {}]
 
 test canvas::edit::quadrilateral-7.5 {-convex: convex drag accepted} -setup {
     mkQuad -convex 1

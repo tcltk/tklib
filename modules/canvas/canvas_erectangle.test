@@ -153,15 +153,17 @@ test canvas::edit::rectangle-2.6 {cget -create-cmd} -constraints {
     llength [E cget -create-cmd]
 } -cleanup {cleanup E} -result 1
 
-test canvas::edit::rectangle-2.7 {readonly options} -setup mkCanvas -body {
-    ::canvas::edit rectangle E .c
-    lmap o {-tag -add-remove-point -drag-point} {
-	list [catch {E configure $o x} m] $m
-    }
-} -cleanup {
-    cleanup E
-    unset -nocomplain m
-} -result {{1 {option -tag can only be set at instance creation}} {1 {option -add-remove-point can only be set at instance creation}} {1 {option -drag-point can only be set at instance creation}}}
+foreach o {-tag -add-remove-point -drag-point} {
+    test canvas::edit::rectangle-2.7.$o "readonly option $o" \
+	-setup mkCanvas -body {
+	::canvas::edit rectangle E .c
+	E configure $o x
+    } -cleanup {
+	cleanup E
+    } -returnCodes error \
+	-result "option $o can only be set at instance creation"
+}
+unset o
 
 test canvas::edit::rectangle-2.8 {destroy after canvas destruction} -setup mkCanvas -body {
     ::canvas::edit rectangle E .c
@@ -203,7 +205,10 @@ test canvas::edit::rectangle-4.2 {second click completes the rectangle} -setup {
     mkRect -data-cmd logcb
 } -body {
     list [points RECTANGLE] [rect] $::log
-} -cleanup {cleanup E} -result {{{100.0 50.0} {100.0 120.0} {150.0 50.0} {150.0 120.0}} {100.0 50.0 150.0 120.0} {{::E {100.0 50.0 150.0 120.0}}}}
+} -cleanup {cleanup E} -result [list \
+    {{100.0 50.0} {100.0 120.0} {150.0 50.0} {150.0 120.0}} \
+    {100.0 50.0 150.0 120.0} \
+    {{::E {100.0 50.0 150.0 120.0}}}]
 
 test canvas::edit::rectangle-4.3 {corners given in any order} -setup mkCanvas -body {
     ::canvas::edit rectangle E .c -data-cmd logcb
@@ -211,7 +216,10 @@ test canvas::edit::rectangle-4.3 {corners given in any order} -setup mkCanvas -b
     click 1 150 50
     click 1 100 120
     list [points RECTANGLE] [rect] $::log
-} -cleanup {cleanup E} -result {{{100.0 50.0} {100.0 120.0} {150.0 50.0} {150.0 120.0}} {100.0 50.0 150.0 120.0} {{::E {100.0 50.0 150.0 120.0}}}}
+} -cleanup {cleanup E} -result [list \
+    {{100.0 50.0} {100.0 120.0} {150.0 50.0} {150.0 120.0}} \
+    {100.0 50.0 150.0 120.0} \
+    {{::E {100.0 50.0 150.0 120.0}}}]
 
 test canvas::edit::rectangle-4.4 {more points are denied} -setup {
     mkRect -data-cmd logcb
@@ -267,7 +275,15 @@ test canvas::edit::rectangle-4.8 {-create-cmd} -setup {
 } -cleanup {
     cleanup E
     rename mk {}
-} -result {{{mk 100.0 120.0} {mk 100.0 50.0} {mk 100.0 50.0} {mk 150.0 120.0} {mk 150.0 120.0} {mk 150.0 50.0}} {rectangle rectangle rectangle rectangle}}
+} -result [list \
+    [list \
+	{mk 100.0 120.0} \
+	{mk 100.0 50.0} \
+	{mk 100.0 50.0} \
+	{mk 150.0 120.0} \
+	{mk 150.0 120.0} \
+	{mk 150.0 50.0}] \
+    {rectangle rectangle rectangle rectangle}]
 
 test canvas::edit::rectangle-4.9 {-tag} -setup mkCanvas -body {
     ::canvas::edit rectangle E .c -tag MYR
@@ -313,7 +329,10 @@ test canvas::edit::rectangle-5.4 {dragging a corner moves the adjacent corners} 
     set ::log {}
     drag 3 0 150 120 160 130 170 140
     list [points RECTANGLE] [rect] $::log
-} -cleanup {cleanup E} -result {{{100.0 50.0} {100.0 140.0} {170.0 50.0} {170.0 140.0}} {100.0 50.0 170.0 140.0} {{::E {100.0 50.0 170.0 140.0}}}}
+} -cleanup {cleanup E} -result [list \
+    {{100.0 50.0} {100.0 140.0} {170.0 50.0} {170.0 140.0}} \
+    {100.0 50.0 170.0 140.0} \
+    {{::E {100.0 50.0 170.0 140.0}}}]
 
 test canvas::edit::rectangle-5.5 {dragging a corner across the opposite one} -setup {
     mkRect -data-cmd logcb
@@ -321,7 +340,10 @@ test canvas::edit::rectangle-5.5 {dragging a corner across the opposite one} -se
     set ::log {}
     drag 3 0 100 50 200 150
     list [points RECTANGLE] [rect] $::log
-} -cleanup {cleanup E} -result {{{150.0 120.0} {150.0 150.0} {200.0 120.0} {200.0 150.0}} {150.0 120.0 200.0 150.0} {{::E {150.0 120.0 200.0 150.0}}}}
+} -cleanup {cleanup E} -result [list \
+    {{150.0 120.0} {150.0 150.0} {200.0 120.0} {200.0 150.0}} \
+    {150.0 120.0 200.0 150.0} \
+    {{::E {150.0 120.0 200.0 150.0}}}]
 
 test canvas::edit::rectangle-5.6 {consecutive drags} -setup {
     mkRect
@@ -341,7 +363,17 @@ test canvas::edit::rectangle-5.7 {-active-cmd} -setup {
     }
     update
     set ::log
-} -cleanup {cleanup E} -result {{::E tl} {::E {}} {::E tr} {::E {}} {::E bl} {::E {}} {::E br} {::E {}} {::E rect} {::E {}}}
+} -cleanup {cleanup E} -result [list \
+    {::E tl} \
+    {::E {}} \
+    {::E tr} \
+    {::E {}} \
+    {::E bl} \
+    {::E {}} \
+    {::E br} \
+    {::E {}} \
+    {::E rect} \
+    {::E {}}]
 
 # -------------------------------------------------------------------------
 # set, clear
@@ -349,7 +381,11 @@ test canvas::edit::rectangle-5.7 {-active-cmd} -setup {
 test canvas::edit::rectangle-6.1 {set: from border coordinates} -setup mkCanvas -body {
     ::canvas::edit rectangle E .c -data-cmd logcb
     list [E set 10 20 30 40] [points RECTANGLE] [rect] [lindex $::log end]
-} -cleanup {cleanup E} -result {{} {{10.0 20.0} {10.0 40.0} {30.0 20.0} {30.0 40.0}} {10.0 20.0 30.0 40.0} {::E {10 20 30 40}}}
+} -cleanup {cleanup E} -result [list \
+    {} \
+    {{10.0 20.0} {10.0 40.0} {30.0 20.0} {30.0 40.0}} \
+    {10.0 20.0 30.0 40.0} \
+    {::E {10 20 30 40}}]
 
 test canvas::edit::rectangle-6.2 {set: replaces an existing rectangle} -setup {
     mkRect
