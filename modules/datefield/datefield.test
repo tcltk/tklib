@@ -19,6 +19,14 @@ if {[catch { package require Tk 8.5- } msg]} {
 package require tcltest 2.2
 namespace import ::tcltest::*
 
+# Known bugs with Tcl 8.6 or with Tk 9 only.
+testConstraint tcl9OrKnownBug [expr {
+    [package vsatisfies [package provide Tcl] 9.0-] || [testConstraint knownBug]
+}]
+testConstraint tk8OrKnownBug [expr {
+    ![package vsatisfies [package provide Tk] 9.0-] || [testConstraint knownBug]
+}]
+
 source [file join [file dirname [file normalize [info script]]] datefield.tcl]
 
 # Tests with focus, keyboard and geometry need a viewable main window
@@ -399,7 +407,7 @@ test datefield-3.20 {English: complete date} -setup {
 } -result {07/04/1976 10}
 
 test datefield-3.21 {English: changing year keeps the date valid} -constraints {
-    knownBug
+    tcl9OrKnownBug
 } -setup {
     # The year is validated with clock scan, which accepts 02/29/2023
     # in Tcl 8.6.
@@ -573,7 +581,7 @@ test datefield-6.2 {Up and Down change the day} -setup {
 } -result {{02/29/2024 4} {03/01/2024 4} {02/27/2024 4}}
 
 test datefield-6.3 {plus and minus change the day} -constraints {
-    knownBug
+    tk8OrKnownBug
 } -setup {
     # With Tk 9 %K is "+" and "-" instead of "plus" and "minus", and
     # the keys are refused as non-digits.
