@@ -2335,7 +2335,14 @@ test Plotchart-115.4 {plotconfig: list of properties} -body {
 	[::Plotchart::plotconfig xyplot legend] [::Plotchart::plotconfig xyplot mask] \
 	[::Plotchart::plotconfig xyplot title] [::Plotchart::plotconfig piechart slice] \
 	[::Plotchart::plotconfig vertbars bar]
-} -result {{left right top bottom} {outercolor innercolor} {background border position} draw {textcolor font anchor background} {outlinewidth outline startangle direction} {barwidth innermargin outline}}
+} -result [list \
+    {left right top bottom} \
+    {outercolor innercolor} \
+    {background border position} \
+    draw \
+    {textcolor font anchor background} \
+    {outlinewidth outline startangle direction} \
+    {barwidth innermargin outline}]
 
 test Plotchart-115.5 {plotconfig: documented axis properties} -body {
     set props [::Plotchart::plotconfig xyplot leftaxis]

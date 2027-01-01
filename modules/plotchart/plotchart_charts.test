@@ -1542,7 +1542,10 @@ test Plotchart-312.1 {ganttchart task: description, completed part, rest and per
 	[lsort [.c gettags $desc]] [lsort [.c gettags $comp]]
 } -cleanup {
     cleanupPlot
-} -result {1 4 Spring 30% lightblue white 1 1 1 1 {above description vertscroll} {below completed horizscroll vertscroll}}
+} -result [list \
+    1 4 Spring 30% lightblue white 1 1 1 1 \
+    {above description vertscroll} \
+    {below completed horizscroll vertscroll}]
 
 test Plotchart-312.2 {ganttchart: odd and even rows} -setup {
     mkCanvas 500 300
