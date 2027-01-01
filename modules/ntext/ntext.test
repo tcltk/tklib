@@ -181,7 +181,11 @@ test ntext-1.3 {Text binding tag is left unchanged} -body {
 
 test ntext-1.4 {exported commands} -body {
     lsort [namespace eval ::ntext {namespace export}]
-} -result {createMatchPatterns initializeMatchPatterns new_endOfWord new_startOfNextWord new_startOfPreviousWord new_textCopy new_textCut new_textPaste new_wordBreakAfter new_wordBreakBefore syncTabColor wrapIndent}
+} -result [list \
+    createMatchPatterns initializeMatchPatterns new_endOfWord \
+    new_startOfNextWord new_startOfPreviousWord new_textCopy new_textCut \
+    new_textPaste new_wordBreakAfter new_wordBreakBefore syncTabColor \
+    wrapIndent]
 
 test ntext-1.5 {documented commands exist} -body {
     set r {}
@@ -383,7 +387,10 @@ test ntext-4.5 {createMatchPatterns: two word classes} -setup {
 	    $::ntext::tcl_match_startOfPreviousWord
 } -cleanup {
     restoreVars
-} -result {PS|PW|SP|SW|WP|WS ^.*(PS|PW|SP|SW|WP|WS) S*W+S|S*W+P|S*P+S|S*P+W W*S+W|P*S+W|P+W|W*S+P|P*S+P|W+P {S*(W+)S*$|P*(W+)S*$|W*(P+)S*$|S*(P+)S*$}}
+} -result [list \
+    PS|PW|SP|SW|WP|WS ^.*(PS|PW|SP|SW|WP|WS) S*W+S|S*W+P|S*P+S|S*P+W \
+    W*S+W|P*S+W|P+W|W*S+P|P*S+P|W+P \
+    {S*(W+)S*$|P*(W+)S*$|W*(P+)S*$|S*(P+)S*$}]
 
 test ntext-4.6 {createMatchPatterns: arguments containing pattern letters} -setup {
     saveVars
