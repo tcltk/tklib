@@ -249,7 +249,20 @@ test menubar-3.4 {install: menu entries of all types} -body {
 	[entries [submenu $m Recent]] [entries [submenu $m Help]]
 } -cleanup {
     cleanupMenubar
-} -result {{{command Open} {command Exit}} {tearoff {command Cut} separator {command {-- Options --}} {checkbutton Coffee} {checkbutton Donut} {radiobutton Red} {radiobutton Green} {radiobutton Blue}} separator {{command About}}}
+} -result [list \
+    {{command Open} {command Exit}} \
+    [list \
+	tearoff \
+	{command Cut} \
+	separator \
+	{command {-- Options --}} \
+	{checkbutton Coffee} \
+	{checkbutton Donut} \
+	{radiobutton Red} \
+	{radiobutton Green} \
+	{radiobutton Blue}] \
+    separator \
+    {{command About}}]
 
 test menubar-3.5 {install: tear-off menus} -body {
     sampleMenubar
@@ -331,7 +344,18 @@ test menubar-3.10 {install: in a second toplevel} -body {
     list [bar [.t2 cget -menu]] [entries [submenu [.t2 cget -menu] Edit]]
 } -cleanup {
     cleanupMenubar
-} -result {{{cascade File} {cascade Edit} {cascade Recent} {cascade Help}} {tearoff {command Cut} separator {command {-- Options --}} {checkbutton Coffee} {checkbutton Donut} {radiobutton Red} {radiobutton Green} {radiobutton Blue}}}
+} -result [list \
+    {{cascade File} {cascade Edit} {cascade Recent} {cascade Help}} \
+    [list \
+	tearoff \
+	{command Cut} \
+	separator \
+	{command {-- Options --}} \
+	{checkbutton Coffee} \
+	{checkbutton Donut} \
+	{radiobutton Red} \
+	{radiobutton Green} \
+	{radiobutton Blue}]]
 
 test menubar-3.11 {install: global and local scope of checkbuttons} -body {
     sampleMenubar
@@ -1012,7 +1036,16 @@ test menubar-10.9 {group.move} -body {
 } -cleanup {
     cleanupMenubar
     unset res r f
-} -result {0 {separator {command file2} {command file1} {command file3}} {file2 file1 file3} 0 {separator {command file1} {command file2} {command file3}} 0 {separator {command file1} {command file2} {command file3}} 0 0 {separator {command file2} {command file1} {command file3}}}
+} -result [list \
+    0 \
+    {separator {command file2} {command file1} {command file3}} \
+    {file2 file1 file3} \
+    0 \
+    {separator {command file1} {command file2} {command file3}} \
+    0 \
+    {separator {command file1} {command file2} {command file3}} \
+    0 0 \
+    {separator {command file2} {command file1} {command file3}}]
 
 test menubar-10.10 {group.move: bad direction, unknown entry, not a group} -body {
     sampleMenubar
