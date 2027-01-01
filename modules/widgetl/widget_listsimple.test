@@ -41,6 +41,16 @@ test widget_listsimple-0.1 {package can be loaded without Img} -constraints {
     interp create child
     load {} Tk child
     child eval [list set auto_path $auto_path]
+    # Hide Img if it is installed.
+    child eval {
+        rename package _package
+        proc package {args} {
+            if {[lsearch -glob $args img::*] >= 0} {
+                return -code error "can't find package img::png"
+            }
+            uplevel 1 [linsert $args 0 _package]
+        }
+    }
 } -body {
     child eval {package require widget::listsimple}
 } -cleanup {
